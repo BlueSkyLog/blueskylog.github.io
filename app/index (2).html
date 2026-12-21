@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- © 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved). -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blue SkyLog">
+<title>Blue SkyLog</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#07111f;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;
+       padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;background:#07111f}
+  #help{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
+        background:#0d1b2e;color:#e8f1fb;border:1px solid #1c3150;border-radius:14px;padding:10px 14px;
+        font:14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px #0008;max-width:92vw;transition:opacity .4s}
+  #help a{color:#7cc0ff;font-weight:600}
+  #help small{display:block;color:#8aa0bd;margin-top:4px;font-size:11px}
+  #help.hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<!-- Deployment "Blue Skylog V5" -->
+<iframe id="app" title="Blue SkyLog"
+  src="https://script.google.com/macros/s/AKfycbxSHrFP2R7qrQ_CpUsDyeG28CCRZE3lmtQZ0BAONuvfaW1o-csgVPDTn5yn4CrxDKN1/exec"
+  allow="clipboard-write; fullscreen"></iframe>
+
+<div id="help">
+  Doesn’t load? / Δεν φορτώνει; <a id="direct" href="#" target="_top">Open directly / Άνοιγμα απευθείας</a>
+  <small>© 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).</small>
+</div>
+
+<script>
+  // © 2026 LP (Blue SkyLog). All Rights Reserved.
+  var f = document.getElementById('app');
+  document.getElementById('direct').href = f.src;
+  // Δείχνει τη βοήθεια για λίγα δευτερόλεπτα και μετά την κρύβει
+  setTimeout(function(){ document.getElementById('help').classList.add('hide'); }, 7000);
+</script>
+</body>
+</html>
