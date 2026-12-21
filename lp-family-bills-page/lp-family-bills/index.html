@@ -20,5 +20,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f1420
 <body>
 <!-- ▼ Paste your Apps Script web app link (…/exec) between the quotes ▼ -->
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbwkQWgeeqQhKQuKlIx9X5rrEMICcP-PAP5a-I13j6CSLdzP5oQg8i-Uf_id3YmsMAQp7w/exec" allow="camera; clipboard-read; clipboard-write; fullscreen" title="LP Family Bills"></iframe>
+<script>
+window.addEventListener('message',function(e){if(e.data==='lpfb-reload'){location.reload()}});
+</script>
 </body>
 </html>
