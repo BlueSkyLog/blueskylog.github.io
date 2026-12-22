@@ -23,6 +23,19 @@
   #help a{color:#7cc0ff;font-weight:600}
   #help small{display:block;color:#8aa0bd;margin-top:4px;font-size:11px}
   #help.hide{opacity:0;pointer-events:none}
+  #sh{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:flex-end;justify-content:center;font:16px/1.45 system-ui,-apple-system,sans-serif;color:#e8f1fb}
+  #sh.on{display:flex}
+  #box{width:min(560px,100%);max-height:92%;overflow:auto;box-sizing:border-box;background:#0d1b2e;border:1px solid #1c3150;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  #box h2{margin:0 0 6px;font-size:21px}
+  #box p{margin:0 0 12px;color:#a9bbd6;overflow-wrap:anywhere}
+  #box small{display:block;color:#8aa0bd;font-size:11px;margin-top:12px;text-align:center}
+  #pv{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px}
+  #pv img{height:190px;border-radius:10px;border:1px solid #1c3150;background:#fff}
+  #btns{display:flex;flex-direction:column;gap:8px}
+  #btns button{min-height:50px;border-radius:14px;border:1px solid #2b4a78;background:#14294a;color:#fff;font:600 16px system-ui,-apple-system,sans-serif;cursor:pointer}
+  #btns button.pri{background:#1f6fe0;border-color:#1f6fe0}
+  #btns button.no{background:none;border-color:transparent;color:#9cc4ff}
+  #btns button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -36,12 +49,89 @@
   <small>© 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).</small>
 </div>
 
+<div id="sh"><div id="box" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <h2 id="shT"></h2><p id="shX"></p><div id="pv"></div><div id="btns"></div>
+  <small>© 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).</small>
+</div></div>
+
 <script>
   // © 2026 LP (Blue SkyLog). All Rights Reserved.
   var f = document.getElementById('app');
   document.getElementById('direct').href = f.src;
   // Δείχνει τη βοήθεια για λίγα δευτερόλεπτα και μετά την κρύβει
   setTimeout(function(){ document.getElementById('help').classList.add('hide'); }, 7000);
+
+  /* ---- Κοινοποίηση αρχείων και βιομετρικά για την εφαρμογή ----
+     Η εφαρμογή τρέχει σε πλαίσιο της Google, όπου αυτά δεν επιτρέπονται, γι' αυτό τα κάνει αυτή η σελίδα.
+     Δεν στέλνει τίποτα πουθενά: τα αρχεία μένουν στη συσκευή μέχρι να διαλέξεις εσύ πού θα πάνε. */
+  (function(){
+    var T = {
+      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα ή Face ID.', bioB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
+      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint or Face ID.', bioB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
+    }, $ = function(i){ return document.getElementById(i); }, urls = [], onClose = null;
+    // Δεκτά μόνο μηνύματα από το πλαίσιο της εφαρμογής (Apps Script)
+    function trusted(e){
+      if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return false;
+      try{ for(var w = e.source, i = 0; w && i < 6; i++, w = w.parent){ if(w === f.contentWindow) return true; if(w === window) return false; } }catch(x){}
+      return false;
+    }
+    function hide(){ $('sh').classList.remove('on'); $('pv').textContent = ''; f.inert = false; var u = urls; urls = []; setTimeout(function(){ u.forEach(URL.revokeObjectURL, URL); }, 60000); var c = onClose; onClose = null; if(c) c(); f.focus(); }
+    function btn(txt, cls, fn){ var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.className = cls; b.onclick = function(){ fn(b); }; $('btns').appendChild(b); return b; }
+    function sheet(title, text){ if(onClose) hide(); $('shT').textContent = title; $('shX').textContent = text; $('pv').textContent = ''; $('btns').textContent = ''; $('sh').classList.add('on'); f.inert = true; }
+    $('sh').addEventListener('click', function(e){ if(e.target === this) hide(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('sh').classList.contains('on')) hide(); });
+
+    function files(m, L){
+      var list = (Array.isArray(m.files) ? m.files : []).slice(0, 60).filter(function(x){ return x && x.blob instanceof Blob; }).map(function(x){
+        return new File([x.blob], String(x.name || 'BlueSkyLog').replace(/[\\\/:*?"<>|]/g, '_').slice(0, 120), { type: x.blob.type }); });
+      if(!list.length) return false;
+      sheet(L.t, list.length === 1 ? list[0].name : list.length + ' × ' + list[0].name.split('.').pop().toUpperCase());
+      list.forEach(function(x){ if(/^image\//.test(x.type)){ var u = URL.createObjectURL(x), i = new Image(); urls.push(u); i.src = u; i.alt = x.name; $('pv').appendChild(i); } });
+      var can = false; try{ can = !!(navigator.canShare && navigator.canShare({ files: list })); }catch(x){}
+      if(can) btn(L.share, 'pri', function(){ navigator.share({ files: list, title: String(m.title || 'Blue SkyLog').slice(0, 120) }).then(hide, function(e){ if(e && e.name !== 'AbortError') $('shX').textContent = L.no; }); });
+      btn(L.save, can ? '' : 'pri', function(b){ list.forEach(function(x, k){ setTimeout(function(){ var u = URL.createObjectURL(x), a = document.createElement('a'); urls.push(u); a.href = u; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); }, k * 350); }); b.textContent = L.saved; });
+      btn(L.close, 'no', hide); $('btns').firstChild.focus(); return true;
+    }
+
+    /* Βιομετρικά: το κινητό ελέγχει δαχτυλικό ή πρόσωπο. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
+    var K = 'bsl.bio';
+    function get(key){ try{ var x = JSON.parse(localStorage.getItem(K) || 'null'); return x && key && x.key === key ? x.id : ''; }catch(e){ return ''; } }
+    function rnd(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+    function b64(b){ return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
+    function un64(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
+    function bioCan(){ try{ return window.PublicKeyCredential ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){ return false; }) : Promise.resolve(false); }catch(e){ return Promise.resolve(false); } }
+    function bioSet(key){
+      return navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Blue SkyLog' }, user: { id: rnd(16), name: 'Blue SkyLog', displayName: 'Blue SkyLog' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } })
+        .then(function(c){ localStorage.setItem(K, JSON.stringify({ key: key, id: b64(c.rawId) })); return true; });
+    }
+    function bioGet(key){
+      var id = get(key), ch = rnd(32); if(!id) return Promise.reject(new Error('none'));
+      return navigator.credentials.get({ publicKey: { challenge: ch, allowCredentials: [{ type: 'public-key', id: un64(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } })
+        .then(function(c){ var a = new Uint8Array(c.response.authenticatorData); if(b64(c.rawId) !== id || !(a[32] & 4)) throw new Error('uv'); return true; });
+    }
+    // Το πρώτο πάτημα έγινε μέσα στην εφαρμογή. Αν το κινητό θέλει πάτημα και εδώ, δείχνει ένα κουμπί.
+    function bio(fn, L){
+      var t0 = Date.now();
+      return fn().catch(function(e){
+        if(Date.now() - t0 > 900 || (e && e.message === 'none')) throw e;
+        return new Promise(function(res, rej){ sheet(L.bio, L.bioX); onClose = function(){ rej(new Error('closed')); };
+          btn(L.bioB, 'pri', function(){ fn().then(function(){ onClose = null; hide(); res(true); }, function(x){ onClose = null; hide(); rej(x); }); }).focus(); btn(L.close, 'no', hide); });
+      });
+    }
+
+    window.addEventListener('message', function(e){
+      var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
+      var L = T[m.lang === 'el' ? 'el' : 'en'], key = String(m.key || '').slice(0, 64);
+      function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
+      function done(p){ p.then(function(){ re({ ok: true }); }, function(){ re({ ok: false }); }); }
+      if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key) }); });
+      else if(m.t === 'files') re({ ok: files(m, L) });
+      else if(m.t === 'bioSet' && key) done(bio(function(){ return bioSet(key); }, L));
+      else if(m.t === 'bioGet' && key) done(bio(function(){ return bioGet(key); }, L));
+      else if(m.t === 'bioDel'){ try{ localStorage.removeItem(K); }catch(x){} re({ ok: true }); }
+    });
+  })();
 </script>
 </body>
 </html>
