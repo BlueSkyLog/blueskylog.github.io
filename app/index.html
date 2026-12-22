@@ -58,6 +58,8 @@
   // © 2026 LP (Blue SkyLog). All Rights Reserved.
   var f = document.getElementById('app');
   document.getElementById('direct').href = f.src;
+  // iPhone / iPad: το Safari μπλοκάρει τη σύνδεση Google μέσα σε πλαίσιο, γι' αυτό η εφαρμογή ανοίγει απευθείας σε όλη τη σελίδα.
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)){ var u = f.src; f.removeAttribute('src'); f.style.display = 'none'; location.replace(u); }
   // Δείχνει τη βοήθεια για λίγα δευτερόλεπτα και μετά την κρύβει
   setTimeout(function(){ document.getElementById('help').classList.add('hide'); }, 7000);
 
