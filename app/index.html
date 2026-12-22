@@ -95,27 +95,32 @@
 
     /* Βιομετρικά: το κινητό ελέγχει δαχτυλικό ή πρόσωπο. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
     var K = 'bsl.bio';
-    function get(key){ try{ var x = JSON.parse(localStorage.getItem(K) || 'null'); return x && key && x.key === key ? x.id : ''; }catch(e){ return ''; } }
+    // v:2 = κλειδί που το βρίσκει το κινητό (passkey). Τα παλιά κλειδιά (χωρίς v) δεν τα έβρισκε το Android και θέλουν νέα ρύθμιση.
+    function rec(key){ try{ var x = JSON.parse(localStorage.getItem(K) || 'null'); return x && key && x.key === key ? x : null; }catch(e){ return null; } }
+    function get(key){ var x = rec(key); return x && x.v === 2 ? x.id : ''; }
+    function err(n){ var e = new Error(n); e.name = n; return e; }
+    var ac = null;
+    function sig(){ if(ac) try{ ac.abort(); }catch(x){} ac = window.AbortController ? new AbortController() : null; return ac ? ac.signal : undefined; }
     function rnd(n){ return crypto.getRandomValues(new Uint8Array(n)); }
     function b64(b){ return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
     function un64(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
     function bioCan(){ try{ return window.PublicKeyCredential ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){ return false; }) : Promise.resolve(false); }catch(e){ return Promise.resolve(false); } }
     function bioSet(key){
-      return navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Blue SkyLog' }, user: { id: rnd(16), name: 'Blue SkyLog', displayName: 'Blue SkyLog' },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } })
-        .then(function(c){ localStorage.setItem(K, JSON.stringify({ key: key, id: b64(c.rawId) })); return true; });
+      return navigator.credentials.create({ signal: sig(), publicKey: { challenge: rnd(32), rp: { name: 'Blue SkyLog' }, user: { id: new TextEncoder().encode('bsl-' + key).slice(0, 64), name: 'Blue SkyLog', displayName: 'Blue SkyLog' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'required', requireResidentKey: true }, timeout: 60000, attestation: 'none' } })
+        .then(function(c){ localStorage.setItem(K, JSON.stringify({ v: 2, key: key, id: b64(c.rawId) })); return true; });
     }
     function bioGet(key){
-      var id = get(key), ch = rnd(32); if(!id) return Promise.reject(new Error('none'));
-      return navigator.credentials.get({ publicKey: { challenge: ch, allowCredentials: [{ type: 'public-key', id: un64(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } })
-        .then(function(c){ var a = new Uint8Array(c.response.authenticatorData); if(b64(c.rawId) !== id || !(a[32] & 4)) throw new Error('uv'); return true; });
+      var id = get(key), ch = rnd(32); if(!id) return Promise.reject(err('none'));
+      return navigator.credentials.get({ signal: sig(), publicKey: { challenge: ch, allowCredentials: [{ type: 'public-key', id: un64(id) }], userVerification: 'required', timeout: 60000 } })
+        .then(function(c){ var a = new Uint8Array(c.response.authenticatorData); if(b64(c.rawId) !== id || !(a[32] & 4)) throw err('uv'); return true; });
     }
-    // Το πρώτο πάτημα έγινε μέσα στην εφαρμογή. Αν το κινητό θέλει πάτημα και εδώ, δείχνει ένα κουμπί.
-    function bio(fn, L){
-      var t0 = Date.now();
+    // Το πάτημα έγινε μέσα στην εφαρμογή. Μόνο αν ο browser δεν το μετράει και εδώ, δείχνει ένα κουμπί.
+    function bio(fn, L, auto){
+      var t0 = Date.now(), act = navigator.userActivation && navigator.userActivation.isActive;
       return fn().catch(function(e){
-        if(Date.now() - t0 > 900 || (e && e.message === 'none')) throw e;
-        return new Promise(function(res, rej){ sheet(L.bio, L.bioX); onClose = function(){ rej(new Error('closed')); };
+        if(auto || act || Date.now() - t0 > 900 || !e || e.name !== 'NotAllowedError') throw e;
+        return new Promise(function(res, rej){ sheet(L.bio, L.bioX); onClose = function(){ rej(err('closed')); };
           btn(L.bioB, 'pri', function(){ fn().then(function(){ onClose = null; hide(); res(true); }, function(x){ onClose = null; hide(); rej(x); }); }).focus(); btn(L.close, 'no', hide); });
       });
     }
@@ -124,11 +129,12 @@
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
       var L = T[m.lang === 'el' ? 'el' : 'en'], key = String(m.key || '').slice(0, 64);
       function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
-      function done(p){ p.then(function(){ re({ ok: true }); }, function(){ re({ ok: false }); }); }
-      if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key) }); });
+      function done(p){ var t0 = Date.now(); p.then(function(){ re({ ok: true }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
+      if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key), old: !get(key) && !!rec(key), v: 2 }); });
       else if(m.t === 'files') re({ ok: files(m, L) });
       else if(m.t === 'bioSet' && key) done(bio(function(){ return bioSet(key); }, L));
-      else if(m.t === 'bioGet' && key) done(bio(function(){ return bioGet(key); }, L));
+      else if(m.t === 'bioGet' && key) done(bio(function(){ return bioGet(key); }, L, !!m.auto));
+      else if(m.t === 'bioStop'){ if(ac) try{ ac.abort(); }catch(x){} re({ ok: true }); }
       else if(m.t === 'bioDel'){ try{ localStorage.removeItem(K); }catch(x){} re({ ok: true }); }
     });
   })();
