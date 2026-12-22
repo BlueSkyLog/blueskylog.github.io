@@ -66,8 +66,8 @@
      Δεν στέλνει τίποτα πουθενά: τα αρχεία μένουν στη συσκευή μέχρι να διαλέξεις εσύ πού θα πάνε. */
   (function(){
     var T = {
-      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα ή Face ID.', bioB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
-      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint or Face ID.', bioB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
+      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
+      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
     }, $ = function(i){ return document.getElementById(i); }, urls = [], onClose = null;
     // Δεκτά μόνο μηνύματα από το πλαίσιο της εφαρμογής (Apps Script)
     function trusted(e){
@@ -93,7 +93,7 @@
       btn(L.close, 'no', hide); $('btns').firstChild.focus(); return true;
     }
 
-    /* Βιομετρικά: το κινητό ελέγχει δαχτυλικό ή πρόσωπο. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
+    /* Βιομετρικά: το κινητό ελέγχει το δαχτυλικό. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
     var K = 'bsl.bio';
     // v:2 = κλειδί που το βρίσκει το κινητό (passkey). Τα παλιά κλειδιά (χωρίς v) δεν τα έβρισκε το Android και θέλουν νέα ρύθμιση.
     function rec(key){ try{ var x = JSON.parse(localStorage.getItem(K) || 'null'); return x && key && x.key === key ? x : null; }catch(e){ return null; } }
