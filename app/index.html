@@ -103,22 +103,28 @@
     function guard(){ if(guarded) return; guarded = true; if(!history.state || history.state.bsl !== 1){ history.replaceState({ bsl: 0 }, ''); push(); } }
     // Το πλαίσιο της εφαρμογής δεν απενεργοποιείται (inert) και δεν παίρνει focus: μένει ζωντανό πίσω από το μήνυμα.
     // Μόλις φύγει το μήνυμα, αλλάζει ύψος για μια στιγμή ώστε το κινητό να ξανασχεδιάσει σίγουρα την οθόνη.
-    var pushT = 0;
+    // Την ερώτηση τη δείχνει η ίδια η εφαρμογή (peer). Το μήνυμα αυτής της σελίδας είναι εφεδρικό, αν η εφαρμογή δεν απαντήσει.
+    var pushT = 0, peer = null, askT = 0;
+    function tell(on){ if(peer) try{ peer.s.postMessage({ bsl: 1, ask: on }, peer.o); }catch(x){ peer = null; } }
+    function shut(){ location.href = 'intent://close#Intent;scheme=blueskylog;package=com.blueskylog.app;end'; }
+    function own(){ tell(0); var c = CT[lang]; $('clT').textContent = c[0]; $('clX').textContent = c[1]; $('clY').textContent = c[2]; $('clN').textContent = c[3];
+      $('cl').classList.add('on'); f.setAttribute('aria-hidden', 'true'); f.style.pointerEvents = 'none'; $('clN').focus(); }
     function redraw(){ f.style.height = 'calc(100% - 1px)'; setTimeout(function(){ f.style.height = ''; }, 120); }
-    function stay(){ if(!asking()) return; $('cl').classList.remove('on'); f.removeAttribute('aria-hidden'); if(document.activeElement) document.activeElement.blur(); redraw(); clearTimeout(pushT); pushT = setTimeout(push, 250); }
+    function stay(){ if(!asking()) return; $('cl').classList.remove('on'); f.removeAttribute('aria-hidden'); f.style.pointerEvents = ''; if(document.activeElement) document.activeElement.blur(); redraw(); clearTimeout(pushT); pushT = setTimeout(push, 250); }
     var ask2 = newApk();
     if(ask2){
       setTimeout(guard, 20000);
       window.addEventListener('popstate', function(e){
         if(!guarded) return;
-        if(!e.state || e.state.bsl !== 0){ stay(); return; }
+        clearTimeout(askT);
+        if(!e.state || e.state.bsl !== 0){ stay(); tell(0); return; }
         if($('sh').classList.contains('on')){ hide(); push(); return; }
-        var c = CT[lang]; $('clT').textContent = c[0]; $('clX').textContent = c[1]; $('clY').textContent = c[2]; $('clN').textContent = c[3];
-        clearTimeout(pushT); $('cl').classList.add('on'); f.setAttribute('aria-hidden', 'true'); $('clN').focus();
+        clearTimeout(pushT); if(!peer){ own(); return; }
+        tell(1); askT = setTimeout(own, 700);
       });
       $('clN').onclick = stay;
       // Το APK πιάνει αυτή τη διεύθυνση και κλείνει όλη την εφαρμογή
-      $('clY').onclick = function(){ location.href = 'intent://close#Intent;scheme=blueskylog;package=com.blueskylog.app;end'; setTimeout(function(){ if(asking() && !document.hidden) $('clX').textContent = CT[lang][4]; }, 2500); };
+      $('clY').onclick = function(){ shut(); setTimeout(function(){ if(asking() && !document.hidden) $('clX').textContent = CT[lang][4]; }, 2500); };
       $('cl').addEventListener('click', function(e){ if(e.target === this) stay(); });
       document.addEventListener('keydown', function(e){ if(!asking()) return; if(e.key === 'Escape') stay(); else if(e.key === 'Tab'){ e.preventDefault(); $(document.activeElement === $('clN') ? 'clY' : 'clN').focus(); } });
       // Το μήνυμα δεν μένει ποτέ μπροστά όταν φεύγεις και ξαναγυρίζεις
@@ -180,7 +186,10 @@
       setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
       function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
       function done(p){ var t0 = Date.now(); p.then(function(){ re({ ok: true }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
-      if(ask2 && m.t === 'hello') guard();
+      if(ask2 && m.t === 'hello'){ if(m.ask) peer = { s: e.source, o: e.origin }; guard(); }
+      if(ask2 && m.t === 'asked') clearTimeout(askT);
+      if(ask2 && m.t === 'stay' && !asking()){ clearTimeout(askT); push(); }
+      if(ask2 && m.t === 'close') shut();
       if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key), old: !get(key) && !!rec(key), v: 2 }); });
       else if(m.t === 'lang') re({ ok: true });
       else if(m.t === 'files') re({ ok: files(m, L) });
