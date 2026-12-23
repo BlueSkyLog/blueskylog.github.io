@@ -88,31 +88,38 @@
       try{ for(var w = e.source, i = 0; w && i < 6; i++, w = w.parent){ if(w === f.contentWindow) return true; if(w === window) return false; } }catch(x){}
       return false;
     }
-    /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
-       Μόνο στην εγκατεστημένη εφαρμογή. Στον απλό browser το πίσω δουλεύει όπως πάντα. */
-    var lang = 'en', CT = {
-      el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Πάτα το πίσω άλλη μία φορά για να κλείσει.'],
-      en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','Press back once more to close it.'] };
+/* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
+       Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
+       Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
+    var lang = 'en', guarded = false, CT = {
+      el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
+      en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
     try{ lang = localStorage.getItem('bsl.wl') === 'el' ? 'el' : 'en'; }catch(e){}
     function setL(l){ l = l === 'el' ? 'el' : 'en'; if(l !== lang){ lang = l; try{ localStorage.setItem('bsl.wl', l); }catch(e){} } }
-    function inApp(){
-      var a = /^android-app:/.test(document.referrer); try{ if(a) sessionStorage.setItem('bsl.app', '1'); a = a || sessionStorage.getItem('bsl.app') === '1'; }catch(e){}
-      return a || ['standalone', 'fullscreen', 'minimal-ui'].some(function(m){ return matchMedia('(display-mode: ' + m + ')').matches; });
-    }
-    function guard(){ history.pushState({ bsl: 1 }, ''); }
-    function stay(){ $('cl').classList.remove('on'); f.inert = false; if(!history.state || history.state.bsl !== 1) guard(); f.focus(); }
-    if(inApp()){
-      if(!history.state || history.state.bsl !== 1){ history.replaceState({ bsl: 0 }, ''); guard(); }
+    function newApk(){ var a = /[?&]apk=2\b/.test(location.search); try{ if(a) sessionStorage.setItem('bsl.apk', '2'); a = a || sessionStorage.getItem('bsl.apk') === '2'; }catch(e){} return a; }
+    function asking(){ return $('cl').classList.contains('on'); }
+    function push(){ if(!history.state || history.state.bsl !== 1) history.pushState({ bsl: 1 }, ''); }
+    // Μπαίνει μόνο αφού ξεκινήσει η εφαρμογή, ώστε το πίσω να μην ξαναφορτώνει το πλαίσιο
+    function guard(){ if(guarded) return; guarded = true; if(!history.state || history.state.bsl !== 1){ history.replaceState({ bsl: 0 }, ''); push(); } }
+    function stay(){ if(!asking()) return; $('cl').classList.remove('on'); f.inert = false; push(); f.focus(); }
+    var ask2 = newApk();
+    if(ask2){
+      setTimeout(guard, 20000);
       window.addEventListener('popstate', function(e){
-        if(!e.state || e.state.bsl !== 0){ if($('cl').classList.contains('on')) stay(); return; }
-        if($('sh').classList.contains('on')){ hide(); guard(); return; }
+        if(!guarded) return;
+        if(!e.state || e.state.bsl !== 0){ stay(); return; }
+        if($('sh').classList.contains('on')){ hide(); push(); return; }
         var c = CT[lang]; $('clT').textContent = c[0]; $('clX').textContent = c[1]; $('clY').textContent = c[2]; $('clN').textContent = c[3];
         $('cl').classList.add('on'); f.inert = true; $('clN').focus();
       });
       $('clN').onclick = stay;
-      $('clY').onclick = function(){ window.close(); history.back(); setTimeout(function(){ $('clX').textContent = CT[lang][4]; }, 400); };
+      // Το APK πιάνει αυτή τη διεύθυνση και κλείνει όλη την εφαρμογή
+      $('clY').onclick = function(){ location.href = 'intent://close#Intent;scheme=blueskylog;package=com.blueskylog.app;end'; setTimeout(function(){ if(asking() && !document.hidden) $('clX').textContent = CT[lang][4]; }, 2500); };
       $('cl').addEventListener('click', function(e){ if(e.target === this) stay(); });
-      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('cl').classList.contains('on')) stay(); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape') stay(); });
+      // Το μήνυμα δεν μένει ποτέ μπροστά όταν φεύγεις και ξαναγυρίζεις
+      document.addEventListener('visibilitychange', stay);
+      window.addEventListener('pageshow', function(e){ if(e.persisted) stay(); });
     }
     function hide(){ $('sh').classList.remove('on'); $('pv').textContent = ''; f.inert = false; var u = urls; urls = []; setTimeout(function(){ u.forEach(URL.revokeObjectURL, URL); }, 60000); var c = onClose; onClose = null; if(c) c(); f.focus(); }
     function btn(txt, cls, fn){ var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.className = cls; b.onclick = function(){ fn(b); }; $('btns').appendChild(b); return b; }
@@ -169,6 +176,7 @@
       setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
       function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
       function done(p){ var t0 = Date.now(); p.then(function(){ re({ ok: true }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
+      if(ask2 && m.t === 'hello') guard();
       if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key), old: !get(key) && !!rec(key), v: 2 }); });
       else if(m.t === 'lang') re({ ok: true });
       else if(m.t === 'files') re({ ok: files(m, L) });
