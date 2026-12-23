@@ -79,8 +79,8 @@
      Δεν στέλνει τίποτα πουθενά: τα αρχεία μένουν στη συσκευή μέχρι να διαλέξεις εσύ πού θα πάνε. */
   (function(){
     var T = {
-      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
-      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
+      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', natS:'Ξεκλείδωμα με δαχτυλικό', natB:'Χρήση PIN', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
+      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', natS:'Unlock with your fingerprint', natB:'Use PIN', no:'It cannot be shared from here. Save it and send it from Files.' }
     }, $ = function(i){ return document.getElementById(i); }, urls = [], onClose = null;
     // Δεκτά μόνο μηνύματα από το πλαίσιο της εφαρμογής (Apps Script)
     function trusted(e){
@@ -91,13 +91,13 @@
 /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
        Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
        Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
-    var PV = '2.0.2'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
+    var PV = '2.0.3'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
     var lang = 'en', guarded = false, CT = {
       el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
       en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
     try{ lang = localStorage.getItem('bsl.wl') === 'el' ? 'el' : 'en'; }catch(e){}
     function setL(l){ l = l === 'el' ? 'el' : 'en'; if(l !== lang){ lang = l; try{ localStorage.setItem('bsl.wl', l); }catch(e){} } }
-    function newApk(){ var a = /[?&]apk=2\b/.test(location.search); try{ if(a) sessionStorage.setItem('bsl.apk', '2'); a = a || sessionStorage.getItem('bsl.apk') === '2'; }catch(e){} return a; }
+    function newApk(){ var a = /[?&]apk=[23]\b/.test(location.search); try{ if(a) sessionStorage.setItem('bsl.apk', /apk=3/.test(location.search) ? '3' : '2'); a = a || /^[23]$/.test(sessionStorage.getItem('bsl.apk')); }catch(e){} return a; }
     function asking(){ return $('cl').classList.contains('on'); }
     function push(){ if(!history.state || history.state.bsl !== 1) history.pushState({ bsl: 1 }, ''); }
     // Μπαίνει μόνο αφού ξεκινήσει η εφαρμογή, ώστε το πίσω να μην ξαναφορτώνει το πλαίσιο
@@ -153,6 +153,28 @@
 
     /* Βιομετρικά: το κινητό ελέγχει το δαχτυλικό. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
     var K = 'bsl.bio';
+    /* APK 1.0.4+: το δαχτυλικό το ζητά η ίδια η εφαρμογή (παράθυρο του Android, μόνο ισχυρό δαχτυλικό). Απαντά μόνο ναι ή όχι.
+       Το κανάλι το ανοίγει η εφαρμογή. Το origin το βάζει το Chrome αφού ελέγξει το assetlinks.json, άρα το πλαίσιο δεν μπορεί να το μιμηθεί. */
+    var np = null, nbio = false, nq = null, nw = [], nlate = false;
+    window.addEventListener('message', function(e){
+      if(e.origin !== location.origin || e.source === f.contentWindow || !e.ports || e.ports.length !== 1) return;
+      var m = njs(e.data); if(!m || m.bsl !== 'apk' || !ask2) return;
+      if(np) try{ np.onmessage = null; np.close(); }catch(x){}
+      np = e.ports[0]; nbio = m.bio === true; np.onmessage = function(ev){ var r = njs(ev.data); if(r && nq && r.re === nq.n){ var q = nq; nq = null; clearTimeout(q.t); if(r.ok === true) q.ok(true); else q.no(nerr(r.err)); } };
+      nw.splice(0).forEach(function(g){ g(); });
+    });
+    function njs(d){ try{ return typeof d === 'string' && d.length < 500 ? JSON.parse(d) : null; }catch(e){ return null; } }
+    function nerr(c){ var e = err(String(c || 'error').slice(0, 20)); e.nat = 1; return e; }
+    function apk3(){ try{ return sessionStorage.getItem('bsl.apk') === '3'; }catch(e){ return false; } }
+    // Η εφαρμογή ανοίγει το κανάλι λίγο μετά τη σελίδα, γι' αυτό περιμένει μέχρι ms
+    function native(ms){ return new Promise(function(res){ if(np || nlate || !apk3()) return res(!!np && nbio); var d = 0, g = function(){ if(!d){ d = 1; res(!!np && nbio); } }; nw.push(g); setTimeout(function(){ if(!d) nlate = true; g(); }, ms); }); }
+    function nstop(){ if(nq){ var q = nq; nq = null; clearTimeout(q.t); q.no(nerr('AbortError')); if(np) np.postMessage('{"t":"stop"}'); } }
+    function nask(L){ nstop(); return new Promise(function(ok, no){ var q = { n: b64(rnd(18)), ok: ok, no: no }; nq = q; q.t = setTimeout(function(){ if(nq === q){ nstop(); } }, 85000);
+      np.postMessage(JSON.stringify({ t: 'bio', n: q.n, s: L.natS, b: L.natB })); }); }
+    // Μετά το πρώτο πέρασμα κρατιέται μόνο ότι είναι ενεργό (v:3). Ένα passkey που υπάρχει ήδη μένει, για τον browser.
+    function natSet(key, L){ return nask(L).then(function(){ if(!get(key)) localStorage.setItem(K, JSON.stringify({ v: 3, key: key })); return true; }); }
+    function natGet(key, L){ var x = rec(key); return x && (x.v === 2 || x.v === 3) ? nask(L).catch(function(e){ if(get(key) && (e.name === 'blocked' || e.name === 'none')) return bio(function(){ return bioGet(key); }, L, true); throw e; }) : Promise.reject(err('none')); }
+    function has(key, n){ var x = rec(key); return !!x && (x.v === 2 || (n && x.v === 3)); }
     // v:2 = κλειδί που το βρίσκει το κινητό (passkey). Τα παλιά κλειδιά (χωρίς v) δεν τα έβρισκε το Android και θέλουν νέα ρύθμιση.
     function rec(key){ try{ var x = JSON.parse(localStorage.getItem(K) || 'null'); return x && key && x.key === key ? x : null; }catch(e){ return null; } }
     function get(key){ var x = rec(key); return x && x.v === 2 ? x.id : ''; }
@@ -187,17 +209,17 @@
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
       setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
       function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
-      function done(p){ var t0 = Date.now(); p.then(function(){ re({ ok: true }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
+      function done(p){ var t0 = Date.now(); p.then(function(v){ re({ ok: true, nat: v === 'nat' }); }, function(x){ re({ ok: false, nat: !!(x && x.nat), err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
       if(ask2 && m.t === 'hello'){ if(m.ask) peer = { s: e.source, o: e.origin }; guard(); }
       if(ask2 && m.t === 'asked') clearTimeout(askT);
       if(ask2 && m.t === 'stay' && !asking()){ clearTimeout(askT); push(); }
       if(ask2 && m.t === 'close') shut();
-      if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: !!get(key), old: !get(key) && !!rec(key), v: 2 }); });
+      if(m.t === 'hello') Promise.all([native(2200), bioCan()]).then(function(z){ var n = z[0], b = n || z[1]; $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: has(key, n), old: !!rec(key) && !rec(key).v, v: 2 }); });
       else if(m.t === 'lang') re({ ok: true });
       else if(m.t === 'files') re({ ok: files(m, L) });
-      else if(m.t === 'bioSet' && key) done(bio(function(){ return bioSet(key); }, L));
-      else if(m.t === 'bioGet' && key) done(bio(function(){ return bioGet(key); }, L, !!m.auto));
-      else if(m.t === 'bioStop'){ if(ac) try{ ac.abort(); }catch(x){} re({ ok: true }); }
+      else if(m.t === 'bioSet' && key) done(native(2200).then(function(n){ return n ? natSet(key, L).then(function(){ return 'nat'; }) : bio(function(){ return bioSet(key); }, L); }));
+      else if(m.t === 'bioGet' && key) done(native(2200).then(function(n){ return n ? natGet(key, L) : bio(function(){ return bioGet(key); }, L, !!m.auto); }));
+      else if(m.t === 'bioStop'){ nstop(); if(ac) try{ ac.abort(); }catch(x){} re({ ok: true }); }
       else if(m.t === 'bioDel'){ try{ localStorage.removeItem(K); }catch(x){} re({ ok: true }); }
     });
   })();
