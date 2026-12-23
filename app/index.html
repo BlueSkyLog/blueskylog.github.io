@@ -36,6 +36,15 @@
   #btns button.pri{background:#1f6fe0;border-color:#1f6fe0}
   #btns button.no{background:none;border-color:transparent;color:#9cc4ff}
   #btns button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
+  #cl{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:center;justify-content:center;padding:24px;font:16px/1.45 system-ui,-apple-system,sans-serif;color:#e8f1fb}
+  #cl.on{display:flex}
+  #cl>div{width:100%;max-width:360px;box-sizing:border-box;background:#0f1d33;border:1px solid #1c2f4d;border-radius:22px;padding:24px 20px 20px}
+  #cl h2{margin:0 0 8px;font-size:23px}
+  #cl p{margin:0 0 20px;color:#97a9c6}
+  #cl div div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #cl button{min-height:48px;border-radius:14px;border:1px solid #2b4a78;background:none;color:#fff;font:600 16px system-ui,-apple-system,sans-serif;cursor:pointer}
+  #cl #clN{background:#1f6fe0;border-color:#1f6fe0}
+  #cl button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -53,6 +62,8 @@
   <h2 id="shT"></h2><p id="shX"></p><div id="pv"></div><div id="btns"></div>
   <small>© 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).</small>
 </div></div>
+
+<div id="cl" role="alertdialog" aria-modal="true" aria-labelledby="clT" aria-describedby="clX"><div><h2 id="clT"></h2><p id="clX"></p><div><button type="button" id="clY"></button><button type="button" id="clN"></button></div></div></div>
 
 <script>
   // © 2026 LP (Blue SkyLog). All Rights Reserved.
@@ -76,6 +87,32 @@
       if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return false;
       try{ for(var w = e.source, i = 0; w && i < 6; i++, w = w.parent){ if(w === f.contentWindow) return true; if(w === window) return false; } }catch(x){}
       return false;
+    }
+    /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
+       Μόνο στην εγκατεστημένη εφαρμογή. Στον απλό browser το πίσω δουλεύει όπως πάντα. */
+    var lang = 'en', CT = {
+      el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Πάτα το πίσω άλλη μία φορά για να κλείσει.'],
+      en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','Press back once more to close it.'] };
+    try{ lang = localStorage.getItem('bsl.wl') === 'el' ? 'el' : 'en'; }catch(e){}
+    function setL(l){ l = l === 'el' ? 'el' : 'en'; if(l !== lang){ lang = l; try{ localStorage.setItem('bsl.wl', l); }catch(e){} } }
+    function inApp(){
+      var a = /^android-app:/.test(document.referrer); try{ if(a) sessionStorage.setItem('bsl.app', '1'); a = a || sessionStorage.getItem('bsl.app') === '1'; }catch(e){}
+      return a || ['standalone', 'fullscreen', 'minimal-ui'].some(function(m){ return matchMedia('(display-mode: ' + m + ')').matches; });
+    }
+    function guard(){ history.pushState({ bsl: 1 }, ''); }
+    function stay(){ $('cl').classList.remove('on'); f.inert = false; if(!history.state || history.state.bsl !== 1) guard(); f.focus(); }
+    if(inApp()){
+      if(!history.state || history.state.bsl !== 1){ history.replaceState({ bsl: 0 }, ''); guard(); }
+      window.addEventListener('popstate', function(e){
+        if(!e.state || e.state.bsl !== 0){ if($('cl').classList.contains('on')) stay(); return; }
+        if($('sh').classList.contains('on')){ hide(); guard(); return; }
+        var c = CT[lang]; $('clT').textContent = c[0]; $('clX').textContent = c[1]; $('clY').textContent = c[2]; $('clN').textContent = c[3];
+        $('cl').classList.add('on'); f.inert = true; $('clN').focus();
+      });
+      $('clN').onclick = stay;
+      $('clY').onclick = function(){ window.close(); history.back(); setTimeout(function(){ $('clX').textContent = CT[lang][4]; }, 400); };
+      $('cl').addEventListener('click', function(e){ if(e.target === this) stay(); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('cl').classList.contains('on')) stay(); });
     }
     function hide(){ $('sh').classList.remove('on'); $('pv').textContent = ''; f.inert = false; var u = urls; urls = []; setTimeout(function(){ u.forEach(URL.revokeObjectURL, URL); }, 60000); var c = onClose; onClose = null; if(c) c(); f.focus(); }
     function btn(txt, cls, fn){ var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.className = cls; b.onclick = function(){ fn(b); }; $('btns').appendChild(b); return b; }
@@ -129,10 +166,11 @@
 
     window.addEventListener('message', function(e){
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
-      var L = T[m.lang === 'el' ? 'el' : 'en'], key = String(m.key || '').slice(0, 64);
+      setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
       function re(o){ o.bsl = 1; o.re = m.id; e.source.postMessage(o, e.origin); }
       function done(p){ var t0 = Date.now(); p.then(function(){ re({ ok: true }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40), ms: Date.now() - t0 }); }); }
       if(m.t === 'hello') bioCan().then(function(b){ $('help').classList.add('hide'); re({ ok: true, bio: !!b, has: !!get(key), old: !get(key) && !!rec(key), v: 2 }); });
+      else if(m.t === 'lang') re({ ok: true });
       else if(m.t === 'files') re({ ok: files(m, L) });
       else if(m.t === 'bioSet' && key) done(bio(function(){ return bioSet(key); }, L));
       else if(m.t === 'bioGet' && key) done(bio(function(){ return bioGet(key); }, L, !!m.auto));
