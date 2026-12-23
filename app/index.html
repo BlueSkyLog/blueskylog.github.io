@@ -91,7 +91,7 @@
 /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
        Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
        Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
-    var PV = '2.0.3'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
+    var PV = '2.0.4'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
     var lang = 'en', guarded = false, CT = {
       el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
       en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
@@ -154,14 +154,16 @@
     /* Βιομετρικά: το κινητό ελέγχει το δαχτυλικό. Εδώ κρατιέται μόνο ένας τυχαίος αριθμός κλειδιού, κανένα βιομετρικό στοιχείο. */
     var K = 'bsl.bio';
     /* APK 1.0.4+: το δαχτυλικό το ζητά η ίδια η εφαρμογή (παράθυρο του Android, μόνο ισχυρό δαχτυλικό). Απαντά μόνο ναι ή όχι.
-       Το κανάλι το ανοίγει η εφαρμογή. Το origin το βάζει το Chrome αφού ελέγξει το assetlinks.json, άρα το πλαίσιο δεν μπορεί να το μιμηθεί. */
-    var np = null, nbio = false, nq = null, nw = [], nlate = false;
+       Το κανάλι το ανοίγει το Chrome με ένα κενό μήνυμα, χωρίς source και με origin android-app://, αφού ελέγξει το assetlinks.json. Καμία ιστοσελίδα δεν μπορεί να βάλει τέτοιο origin.
+       Μετά η εφαρμογή λέει μέσα από το κανάλι αν το κινητό έχει ισχυρό δαχτυλικό. */
+    var np = null, np0 = null, nbio = false, nq = null, nw = [], nlate = false;
     window.addEventListener('message', function(e){
-      if(e.origin !== location.origin || e.source === f.contentWindow || !e.ports || e.ports.length !== 1) return;
-      var m = njs(e.data); if(!m || m.bsl !== 'apk' || !ask2) return;
-      if(np) try{ np.onmessage = null; np.close(); }catch(x){}
-      np = e.ports[0]; nbio = m.bio === true; np.onmessage = function(ev){ var r = njs(ev.data); if(r && nq && r.re === nq.n){ var q = nq; nq = null; clearTimeout(q.t); if(r.ok === true) q.ok(true); else q.no(nerr(r.err)); } };
-      nw.splice(0).forEach(function(g){ g(); });
+      if(!ask2 || e.source !== null || !/^android-app:\/\/blueskylog\.github\.io(\/com\.blueskylog\.app)?$/.test(e.origin) || !e.ports || e.ports.length !== 1) return;
+      if(np0) try{ np0.onmessage = null; np0.close(); }catch(x){}
+      var port = np0 = e.ports[0]; np = null;
+      port.onmessage = function(ev){ var r = njs(ev.data); if(!r || r.bsl !== 'apk') return;
+        if('bio' in r){ np = port; nbio = r.bio === true; nw.splice(0).forEach(function(g){ g(); }); return; }
+        if(nq && r.re === nq.n){ var q = nq; nq = null; clearTimeout(q.t); if(r.ok === true) q.ok(true); else q.no(nerr(r.err)); } };
     });
     function njs(d){ try{ return typeof d === 'string' && d.length < 500 ? JSON.parse(d) : null; }catch(e){ return null; } }
     function nerr(c){ var e = err(String(c || 'error').slice(0, 20)); e.nat = 1; return e; }
