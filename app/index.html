@@ -101,7 +101,11 @@
     function push(){ if(!history.state || history.state.bsl !== 1) history.pushState({ bsl: 1 }, ''); }
     // Μπαίνει μόνο αφού ξεκινήσει η εφαρμογή, ώστε το πίσω να μην ξαναφορτώνει το πλαίσιο
     function guard(){ if(guarded) return; guarded = true; if(!history.state || history.state.bsl !== 1){ history.replaceState({ bsl: 0 }, ''); push(); } }
-    function stay(){ if(!asking()) return; $('cl').classList.remove('on'); f.inert = false; push(); f.focus(); }
+    // Το πλαίσιο της εφαρμογής δεν απενεργοποιείται (inert) και δεν παίρνει focus: μένει ζωντανό πίσω από το μήνυμα.
+    // Μόλις φύγει το μήνυμα, αλλάζει ύψος για μια στιγμή ώστε το κινητό να ξανασχεδιάσει σίγουρα την οθόνη.
+    var pushT = 0;
+    function redraw(){ f.style.height = 'calc(100% - 1px)'; setTimeout(function(){ f.style.height = ''; }, 120); }
+    function stay(){ if(!asking()) return; $('cl').classList.remove('on'); f.removeAttribute('aria-hidden'); if(document.activeElement) document.activeElement.blur(); redraw(); clearTimeout(pushT); pushT = setTimeout(push, 250); }
     var ask2 = newApk();
     if(ask2){
       setTimeout(guard, 20000);
@@ -110,13 +114,13 @@
         if(!e.state || e.state.bsl !== 0){ stay(); return; }
         if($('sh').classList.contains('on')){ hide(); push(); return; }
         var c = CT[lang]; $('clT').textContent = c[0]; $('clX').textContent = c[1]; $('clY').textContent = c[2]; $('clN').textContent = c[3];
-        $('cl').classList.add('on'); f.inert = true; $('clN').focus();
+        clearTimeout(pushT); $('cl').classList.add('on'); f.setAttribute('aria-hidden', 'true'); $('clN').focus();
       });
       $('clN').onclick = stay;
       // Το APK πιάνει αυτή τη διεύθυνση και κλείνει όλη την εφαρμογή
       $('clY').onclick = function(){ location.href = 'intent://close#Intent;scheme=blueskylog;package=com.blueskylog.app;end'; setTimeout(function(){ if(asking() && !document.hidden) $('clX').textContent = CT[lang][4]; }, 2500); };
       $('cl').addEventListener('click', function(e){ if(e.target === this) stay(); });
-      document.addEventListener('keydown', function(e){ if(e.key === 'Escape') stay(); });
+      document.addEventListener('keydown', function(e){ if(!asking()) return; if(e.key === 'Escape') stay(); else if(e.key === 'Tab'){ e.preventDefault(); $(document.activeElement === $('clN') ? 'clY' : 'clN').focus(); } });
       // Το μήνυμα δεν μένει ποτέ μπροστά όταν φεύγεις και ξαναγυρίζεις
       document.addEventListener('visibilitychange', stay);
       window.addEventListener('pageshow', function(e){ if(e.persisted) stay(); });
