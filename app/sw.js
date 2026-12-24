@@ -6,7 +6,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json() || {}; } catch (x) { }
   e.waitUntil(self.registration.showNotification(String(m.t || 'Blue SkyLog').slice(0, 60), {
-    body: String(m.b || '').slice(0, 200), icon: 'icon-192.png', badge: BADGE, data: { g: /^(cat|events)$/.test(m.g) ? m.g : '' } }));
+    body: String(m.b || '').slice(0, 200), icon: 'icon-192.png', badge: BADGE, data: { g: /^(cat|events|rem)$/.test(m.g) ? m.g : '' } }));
 });
 // Πάτημα: αν το Blue SkyLog είναι ήδη ανοιχτό έρχεται μπροστά, αλλιώς ανοίγει στο σωστό σημείο
 self.addEventListener('notificationclick', e => {
