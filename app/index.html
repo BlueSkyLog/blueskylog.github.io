@@ -91,7 +91,7 @@
 /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
        Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
        Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
-    var PV = '2.0.17'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
+    var PV = '2.0.18'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
     var lang = 'en', guarded = false, CT = {
       el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
       en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
@@ -208,7 +208,7 @@
     }
 
     /* Ειδοποιήσεις: άδεια και εγγραφή αυτής της συσκευής. Τα στοιχεία της πάνε μόνο στην εφαρμογή, που τα κρατά στον server της. */
-    var app = null, goTo = (location.search.match(/[?&]go=(cat|events)\b/) || [])[1] || '';
+    var app = null, goTo = (location.search.match(/[?&]go=(cat|events|rem)\b/) || [])[1] || '';
     function pCan(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
     function pReg(){ return navigator.serviceWorker.getRegistration('/app/').then(function(r){ return r && r.active && /\/app\/sw\.js$/.test(r.active.scriptURL) ? r : null; }); }
     function pSub(){ return pCan() ? pReg().then(function(r){ return r ? r.pushManager.getSubscription() : null; }).catch(function(){ return null; }) : Promise.resolve(null); }
@@ -223,7 +223,7 @@
       return pAsk(L).then(function(v){ if(v !== 'granted') throw err(v === 'denied' ? 'denied' : 'closed'); return navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }); })
         .then(function(){ return navigator.serviceWorker.ready; })
         .then(function(r){ return r.pushManager.getSubscription().then(function(s){ return s && !same(s.options && s.options.applicationServerKey, kb) ? s.unsubscribe() : null; }).then(function(){ return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kb }); }); }).then(pOut); }
-    if(pCan()) navigator.serviceWorker.addEventListener('message', function(e){ var d = e.data; if(d && d.bsl === 'go' && app && /^(cat|events)$/.test(d.g)) try{ app.s.postMessage({ bsl: 1, go: d.g }, app.o); }catch(x){} });
+    if(pCan()) navigator.serviceWorker.addEventListener('message', function(e){ var d = e.data; if(d && d.bsl === 'go' && app && /^(cat|events|rem)$/.test(d.g)) try{ app.s.postMessage({ bsl: 1, go: d.g }, app.o); }catch(x){} });
 
     window.addEventListener('message', function(e){
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
