@@ -93,7 +93,7 @@
 </div>
 <script>
   // Αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα. Φαίνεται και στην οθόνη φόρτωσης.
-  var PV = '2.0.29'; document.getElementById('lv').textContent = 'v' + PV;
+  var PV = '2.0.31'; document.getElementById('lv').textContent = 'v' + PV;
   // Η γλώσσα που διάλεξε ο χρήστης στην εφαρμογή. Κάθε κείμενο αυτής της σελίδας είναι μόνο σε αυτήν.
   function pageL(el){ document.documentElement.lang = el ? 'el' : 'en'; document.getElementById('load').setAttribute('aria-label', 'Blue SkyLog — ' + (el ? 'φόρτωση' : 'loading'));
     Array.prototype.forEach.call(document.querySelectorAll('[data-cp]'), function(x){ x.textContent = '© 2026 LP (Blue SkyLog). ' + (el ? 'Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).' : 'All Rights Reserved.'); });
