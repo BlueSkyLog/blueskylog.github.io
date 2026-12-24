@@ -79,8 +79,8 @@
      Δεν στέλνει τίποτα πουθενά: τα αρχεία μένουν στη συσκευή μέχρι να διαλέξεις εσύ πού θα πάνε. */
   (function(){
     var T = {
-      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', natS:'Ξεκλείδωμα με δαχτυλικό', natB:'Χρήση PIN', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
-      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', natS:'Unlock with your fingerprint', natB:'Use PIN', no:'It cannot be shared from here. Save it and send it from Files.' }
+      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', natS:'Ξεκλείδωμα με δαχτυλικό', natB:'Χρήση PIN', pT:'Ειδοποιήσεις', pX:'Πάτα «Συνέχεια» και μετά «Να επιτρέπονται».', pB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
+      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', natS:'Unlock with your fingerprint', natB:'Use PIN', pT:'Notifications', pX:'Tap “Continue”, then “Allow”.', pB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
     }, $ = function(i){ return document.getElementById(i); }, urls = [], onClose = null;
     // Δεκτά μόνο μηνύματα από το πλαίσιο της εφαρμογής (Apps Script)
     function trusted(e){
@@ -91,7 +91,7 @@
 /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
        Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
        Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
-    var PV = '2.0.15'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
+    var PV = '2.0.16'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
     var lang = 'en', guarded = false, CT = {
       el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
       en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
@@ -207,6 +207,24 @@
       });
     }
 
+    /* Ειδοποιήσεις: άδεια και εγγραφή αυτής της συσκευής. Τα στοιχεία της πάνε μόνο στην εφαρμογή, που τα κρατά στον server της. */
+    var app = null, goTo = (location.search.match(/[?&]go=(cat|events)\b/) || [])[1] || '';
+    function pCan(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+    function pReg(){ return navigator.serviceWorker.getRegistration('/app/').then(function(r){ return r && r.active && /\/app\/sw\.js$/.test(r.active.scriptURL) ? r : null; }); }
+    function pSub(){ return pCan() ? pReg().then(function(r){ return r ? r.pushManager.getSubscription() : null; }).catch(function(){ return null; }) : Promise.resolve(null); }
+    function pOut(s){ var j = s && s.toJSON(); return j && j.keys ? { ep: j.endpoint, p: j.keys.p256dh, a: j.keys.auth } : null; }
+    function pKey(k){ return un64(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)); }
+    function same(a, b){ a = a && new Uint8Array(a); return !!a && a.length === b.length && a.every(function(v, i){ return v === b[i]; }); }
+    function pAsk(L){ // το κουμπί εμφανίζεται μόνο αν ο browser δεν μέτρησε το πάτημα μέσα από την εφαρμογή
+      if(Notification.permission !== 'default') return Promise.resolve(Notification.permission); var t0 = Date.now();
+      return Notification.requestPermission().then(function(v){ if(v !== 'default' || Date.now() - t0 > 900) return v;
+        return new Promise(function(ok){ sheet(L.pT, L.pX); onClose = function(){ ok('default'); }; btn(L.pB, 'pri', function(){ Notification.requestPermission().then(function(z){ onClose = null; hide(); ok(z); }); }).focus(); btn(L.close, 'no', hide); }); }); }
+    function pOn(k, L){ if(!pCan()) return Promise.reject(err('nopush')); var kb = pKey(k);
+      return pAsk(L).then(function(v){ if(v !== 'granted') throw err(v === 'denied' ? 'denied' : 'closed'); return navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }); })
+        .then(function(){ return navigator.serviceWorker.ready; })
+        .then(function(r){ return r.pushManager.getSubscription().then(function(s){ return s && !same(s.options && s.options.applicationServerKey, kb) ? s.unsubscribe() : null; }).then(function(){ return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kb }); }); }).then(pOut); }
+    if(pCan()) navigator.serviceWorker.addEventListener('message', function(e){ var d = e.data; if(d && d.bsl === 'go' && app && /^(cat|events)$/.test(d.g)) try{ app.s.postMessage({ bsl: 1, go: d.g }, app.o); }catch(x){} });
+
     window.addEventListener('message', function(e){
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
       setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
@@ -216,8 +234,11 @@
       if(ask2 && m.t === 'asked') clearTimeout(askT);
       if(ask2 && m.t === 'stay' && !asking()){ clearTimeout(askT); push(); }
       if(ask2 && m.t === 'close') shut();
-      if(m.t === 'hello') Promise.all([native(2200), bioCan()]).then(function(z){ var n = z[0], b = n || z[1]; $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: has(key, n), old: !!rec(key) && !rec(key).v, v: 2 }); });
+      if(m.t === 'hello') app = { s: e.source, o: e.origin };
+      if(m.t === 'hello') Promise.all([native(2200), bioCan(), pSub()]).then(function(z){ var go = goTo; goTo = ''; var n = z[0], b = n || z[1]; $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: has(key, n), old: !!rec(key) && !rec(key).v, v: 2, push: pCan(), pe: z[2] ? z[2].endpoint.slice(-24) : '', go: go }); });
       else if(m.t === 'lang') re({ ok: true });
+      else if(m.t === 'pushOn' && /^[\w-]{80,100}$/.test(m.k)) pOn(m.k, L).then(function(s){ re({ ok: !!s, sub: s }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40) }); });
+      else if(m.t === 'pushOff') pSub().then(function(s){ return s && s.unsubscribe(); }).then(function(){ re({ ok: true }); }, function(){ re({ ok: false }); });
       else if(m.t === 'files') re({ ok: files(m, L) });
       else if(m.t === 'bioSet' && key) done(native(2200).then(function(n){ return n ? natSet(key, L).then(function(){ return 'nat'; }) : bio(function(){ return bioSet(key); }, L); }));
       else if(m.t === 'bioGet' && key) done(native(2200).then(function(n){ return n ? natGet(key, L) : bio(function(){ return bioGet(key); }, L, !!m.auto); }));
