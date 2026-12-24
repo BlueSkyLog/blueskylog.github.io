@@ -116,11 +116,12 @@
      Δεν στέλνει τίποτα πουθενά: τα αρχεία μένουν στη συσκευή μέχρι να διαλέξεις εσύ πού θα πάνε. */
   (function(){
     var T = {
-      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', natS:'Ξεκλείδωμα με δαχτυλικό', natB:'Χρήση PIN', pT:'Ειδοποιήσεις', pX:'Πάτα «Συνέχεια» και μετά «Να επιτρέπονται».', pB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
-      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', natS:'Unlock with your fingerprint', natB:'Use PIN', pT:'Notifications', pX:'Tap “Continue”, then “Allow”.', pB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
+      el:{ t:'Κοινοποίηση ή αποθήκευση', share:'Κοινοποίηση', save:'Αποθήκευση στη συσκευή', close:'Κλείσιμο', saved:'Αποθηκεύτηκε ✓', bio:'Ξεκλείδωμα', bioX:'Πάτα για δαχτυλικό αποτύπωμα.', bioB:'Συνέχεια', offB:'Άνοιγμα του αντιγράφου χωρίς internet', natS:'Ξεκλείδωμα με δαχτυλικό', natB:'Χρήση PIN', pT:'Ειδοποιήσεις', pX:'Πάτα «Συνέχεια» και μετά «Να επιτρέπονται».', pB:'Συνέχεια', no:'Δεν μπορεί να κοινοποιηθεί από εδώ. Αποθήκευσέ το και στείλ’ το από τα Αρχεία.' },
+      en:{ t:'Share or save', share:'Share', save:'Save to this device', close:'Close', saved:'Saved ✓', bio:'Unlock', bioX:'Tap for fingerprint.', bioB:'Continue', offB:'Open the copy without internet', natS:'Unlock with your fingerprint', natB:'Use PIN', pT:'Notifications', pX:'Tap “Continue”, then “Allow”.', pB:'Continue', no:'It cannot be shared from here. Save it and send it from Files.' }
     }, $ = function(i){ return document.getElementById(i); }, urls = [], onClose = null;
     // Δεκτά μόνο μηνύματα από το πλαίσιο της εφαρμογής (Apps Script)
     function trusted(e){
+      if(offMode) return e.origin === location.origin && e.source === f.contentWindow;
       if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return false;
       try{ for(var w = e.source, i = 0; w && i < 6; i++, w = w.parent){ if(w === f.contentWindow) return true; if(w === window) return false; } }catch(x){}
       return false;
@@ -128,7 +129,7 @@
 /* ---- Πίσω στο κινητό: πριν κλείσει η εφαρμογή, ρωτά ----
        Μόνο στο νέο APK (ανοίγει με ?apk=2), γιατί μόνο αυτό μπορεί να κλείσει την εφαρμογή με το «Ναι».
        Σε παλιό APK και σε απλό browser το πίσω δουλεύει όπως πάντα. */
-    var PV = '2.0.25'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
+    var PV = '2.0.26'; // αριθμός έκδοσης: ίδιος με το VER της εφαρμογής, αλλάζει σε κάθε ανέβασμα
     var lang = 'en', guarded = false, CT = {
       el:['Να κλείσει η εφαρμογή;','Θέλεις να κλείσεις το Blue SkyLog;','Ναι, κλείσιμο','Όχι, μένω','Δεν έκλεισε. Κλείσε την από τις πρόσφατες εφαρμογές.'],
       en:['Close the app?','Do you want to close Blue SkyLog?','Yes, close','No, stay','It did not close. Close it from your recent apps.'] };
@@ -262,6 +263,40 @@
         .then(function(r){ return r.pushManager.getSubscription().then(function(s){ return s && !same(s.options && s.options.applicationServerKey, kb) ? s.unsubscribe() : null; }).then(function(){ return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kb }); }); }).then(pOut); }
     if(pCan()) navigator.serviceWorker.addEventListener('message', function(e){ var d = e.data; if(d && d.bsl === 'go' && app && /^(cat|events|rem)$/.test(d.g)) try{ app.s.postMessage({ bsl: 1, go: d.g }, app.o); }catch(x){} });
 
+    /* ---- Χρήση χωρίς internet ----
+       Αν ο χρήστης το ανοίξει, εδώ στη συσκευή του κρατιέται ένα αντίγραφο της εφαρμογής και των δεδομένων του (IndexedDB). Δεν πάει πουθενά αλλού και σβήνεται όταν το κλείσει. */
+    var OK = 'bsl.off', offMode = false, offUrl = '';
+    function lsJ(k, d){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || d; }catch(e){ return d; } }
+    function offM(){ return lsJ(OK, null); }
+    function idb(mode, fn){ return new Promise(function(res, rej){ var q = indexedDB.open('bsl-off', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('f'); }; q.onerror = function(){ rej(q.error); };
+      q.onsuccess = function(){ var d = q.result, t = d.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = function(){ d.close(); res(r && r.result); }; t.onabort = t.onerror = function(){ d.close(); rej(t.error); }; }; }); }
+    function toB64(u){ return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return new Promise(function(ok, no){ var R = new FileReader(); R.onload = function(){ ok(R.result); }; R.onerror = no; R.readAsDataURL(b); }); }); }
+    // Τα γράμματα της εφαρμογής μπαίνουν μέσα στο αντίγραφο. Αν δεν κατέβουν, χρησιμοποιούνται του κινητού.
+    function fonts(html){ var m = html.match(/<link href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)" rel="stylesheet">/); if(!m) return Promise.resolve(html);
+      return fetch(m[1].replace(/&amp;/g, '&')).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(css){ var L = css.split('/*').filter(function(x){ return /^ latin \*\//.test(x); }).map(function(x){ return x.replace(/^ latin \*\//, ''); });
+        return Promise.all(L.map(function(x){ var u = (x.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/) || [])[1]; return u ? toB64(u).then(function(d){ return x.replace(u, d); }) : ''; })); })
+        .then(function(a){ return html.replace(m[0], function(){ return '<style>' + a.join('') + '</style>'; }); }).catch(function(){ return html.replace(m[0], ''); }); }
+    function offSave(m){ var old = offM() || {};
+      return (m.html ? fonts(String(m.html)) : Promise.resolve('')).then(function(h){ if(!h && old.ver !== m.ver) throw err('page');
+        return idb('readwrite', function(s){ if(h) s.put(h, 'html'); s.put(JSON.stringify(m.res), 'res'); }); })
+        .then(function(){ if(!('serviceWorker' in navigator)) throw err('nosw'); return navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }); }).then(function(){ return navigator.serviceWorker.ready; })
+        .then(function(){ return caches.open('bsl-off'); }).then(function(c){ return c.addAll(['/app/', '/app/manifest.webmanifest', '/app/icon-192.png', '/app/favicon-32.png']); })
+        .then(function(){ try{ navigator.storage.persist(); }catch(e){} old = offM() || old; if(old.acct && old.acct !== m.acct) old.pin = null;
+          localStorage.setItem(OK, JSON.stringify({ acct: String(m.acct), ver: String(m.ver), at: +m.at || Date.now(), n: +m.n || 0, pin: m.lock ? old.pin || null : null, lock: !!m.lock, ls: m.ls || {} })); return !!(m.lock && old.pin); }); }
+    function offDel(){ var o = offM(); if(o) Object.keys(o.ls || {}).forEach(function(k){ localStorage.removeItem(k); }); [OK, 'bsl.outbox', 'bsl.offdd', 'bsl.offtry', 'bsl.cat', 'bsl.catV'].forEach(function(k){ localStorage.removeItem(k); });
+      return Promise.all([caches.delete('bsl-off'), new Promise(function(r){ var q = indexedDB.deleteDatabase('bsl-off'); q.onsuccess = q.onerror = q.onblocked = r; })]); }
+    // Ανοίγει το αντίγραφο στη θέση της εφαρμογής
+    function offOpen(){ var o = offM(); if(!o || offMode) return Promise.resolve(false); offMode = true;
+      return Promise.all([idb('readonly', function(s){ return s.get('html'); }), idb('readonly', function(s){ return s.get('res'); })]).then(function(z){ if(!z[0] || !z[1]) throw 0;
+        Object.keys(o.ls || {}).forEach(function(k){ if(/^bsl\.[A-Za-z]+$/.test(k)) localStorage.setItem(k, o.ls[k]); });
+        var js = 'window.BSL_OFF={at:' + (+o.at) + ',pin:' + JSON.stringify(o.pin || null) + ',res:' + z[1] + '};', h = z[0].replace('<head>', function(){ return '<head><script>' + js.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + '<\/script>'; });
+        peer = app = null; if(offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' })); $('help').classList.add('hide'); clearTimeout(helpT); var g = f.cloneNode(false); g.src = offUrl; f.parentNode.replaceChild(g, f); f = g; return true; }) /* νέο πλαίσιο: η αποτυχημένη φόρτωση του παλιού δεν μπορεί να το διώξει */
+        .catch(function(x){ console.warn('off', x); offMode = false; return false; }); }
+    // Υπάρχει δρόμος μέχρι τη Google; (δεν διαβάζει τίποτα, βλέπει μόνο αν απαντά)
+    function up(ms){ if(navigator.onLine === false) return Promise.resolve(false); var c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(c) c.abort(); }, ms);
+      return fetch('https://script.google.com/robots.txt', { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: c ? c.signal : undefined }).then(function(){ clearTimeout(t); return true; }, function(){ clearTimeout(t); return false; }); }
+    if(offM() && f.src) up(5000).then(function(ok){ if(!ok && !app) offOpen(); else if(!app) setTimeout(function(){ if(!app && !offMode && offM()){ var b = document.createElement('button'); b.type = 'button'; b.textContent = T[lang].offB; b.style.cssText = 'display:block;margin:10px auto 0;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#1f6fe0;color:#fff;font:600 15px system-ui,sans-serif'; b.onclick = offOpen; $('help').insertBefore(b, $('help').querySelector('small')); } }, 6000); });
+
     window.addEventListener('message', function(e){
       var m = e.data; if(!m || m.bsl !== 1 || typeof m.id !== 'string' || !trusted(e)) return;
       setL(m.lang); var L = T[lang], key = String(m.key || '').slice(0, 64);
@@ -272,10 +307,18 @@
       if(ask2 && m.t === 'stay' && !asking()){ clearTimeout(askT); push(); }
       if(ask2 && m.t === 'close') shut();
       if(m.t === 'hello'){ app = { s: e.source, o: e.origin }; loadOff(); clearTimeout(helpT); }
-      if(m.t === 'hello') Promise.all([native(2200), bioCan(), pSub()]).then(function(z){ var go = goTo; goTo = ''; var n = z[0], b = n || z[1]; $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: has(key, n), old: !!rec(key) && !rec(key).v, v: 2, push: pCan(), pe: z[2] ? z[2].endpoint.slice(-24) : '', go: go }); });
+      if(m.t === 'hello') Promise.all([native(2200), bioCan(), pSub()]).then(function(z){ var go = goTo; goTo = ''; var n = z[0], b = n || z[1]; $('help').classList.add('hide'); re({ ok: true, pv: PV, bio: !!b, has: has(key, n), old: !!rec(key) && !rec(key).v, v: 3, push: pCan(), pe: z[2] ? z[2].endpoint.slice(-24) : '', go: go }); });
       else if(m.t === 'lang') re({ ok: true });
       else if(m.t === 'pushOn' && /^[\w-]{80,100}$/.test(m.k)) pOn(m.k, L).then(function(s){ re({ ok: !!s, sub: s }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40) }); });
       else if(m.t === 'pushOff') pSub().then(function(s){ return s && s.unsubscribe(); }).then(function(){ re({ ok: true }); }, function(){ re({ ok: false }); });
+      else if(m.t === 'offGet'){ var o = offM() || {}, q = lsJ('bsl.offdd', {}); re({ ok: true, on: !!o.at, acct: o.acct || '', at: o.at || 0, n: o.n || 0, ver: o.ver || '', pin: !!o.pin, ob: offMode ? [] : lsJ('bsl.outbox', []), dd: offMode ? [] : Object.keys(q).map(function(k){ return q[k]; }) }); }
+      else if(m.t === 'offAck' && !offMode){ if(Array.isArray(m.oids)){ var L1 = lsJ('bsl.outbox', []).filter(function(x){ return m.oids.indexOf(x.oid) < 0; }); if(L1.length) localStorage.setItem('bsl.outbox', JSON.stringify(L1)); else localStorage.removeItem('bsl.outbox'); }
+        if(Array.isArray(m.dd)){ var q1 = lsJ('bsl.offdd', {}); m.dd.forEach(function(x){ if(q1[x[0]] && q1[x[0]].at === x[1]) delete q1[x[0]]; }); if(Object.keys(q1).length) localStorage.setItem('bsl.offdd', JSON.stringify(q1)); else localStorage.removeItem('bsl.offdd'); } re({ ok: true }); }
+      else if(m.t === 'offSave' && !offMode && /^[0-9a-f]{32}$/.test(m.acct) && m.res) offSave(m).then(function(p){ re({ ok: true, pin: p }); }, function(x){ re({ ok: false, err: String(x && x.name || 'error').slice(0, 40) }); });
+      else if(m.t === 'offPin' && !offMode && m.pin){ var o2 = offM(); if(o2){ o2.pin = { s: String(m.pin.s).slice(0, 64), h: String(m.pin.h).slice(0, 64) }; localStorage.setItem(OK, JSON.stringify(o2)); } re({ ok: !!o2 }); }
+      else if(m.t === 'offDel' && !offMode) offDel().then(function(){ re({ ok: true }); }, function(){ re({ ok: false }); });
+      else if(m.t === 'offTry') up(7000).then(function(v){ re({ ok: true, up: v }); });
+      else if(m.t === 'offOnline'){ re({ ok: true }); location.reload(); }
       else if(m.t === 'files') re({ ok: files(m, L) });
       else if(m.t === 'bioSet' && key) done(native(2200).then(function(n){ return n ? natSet(key, L).then(function(){ return 'nat'; }) : bio(function(){ return bioSet(key); }, L); }));
       else if(m.t === 'bioGet' && key) done(native(2200).then(function(n){ return n ? natGet(key, L) : bio(function(){ return bioGet(key); }, L, !!m.auto); }));
