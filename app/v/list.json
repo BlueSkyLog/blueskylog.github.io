@@ -1,0 +1,246 @@
+{
+ "v": 1,
+ "copyright": "© 2026 Blue SkyLog. All Rights Reserved.",
+ "list": [
+  {
+   "id": "tour",
+   "g": "",
+   "t": "Quick tour",
+   "x": "Everything Blue SkyLog does, in about one minute.",
+   "s": 74,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "start",
+   "g": "First steps",
+   "t": "Open your logbook",
+   "x": "Sign in, new or existing logbook, Home",
+   "s": 41,
+   "r": "overview",
+   "k": "start",
+   "n": 1
+  },
+  {
+   "id": "profile",
+   "g": "First steps",
+   "t": "Your Profile and home DZ",
+   "x": "Licence, medical, insurance, weight",
+   "s": 39,
+   "r": "profile",
+   "k": "profile",
+   "n": 1
+  },
+  {
+   "id": "gear",
+   "g": "First steps",
+   "t": "Add your equipment",
+   "x": "Type, serial, photos, what is in use",
+   "s": 47,
+   "r": "",
+   "k": "rig",
+   "n": 1
+  },
+  {
+   "id": "jump",
+   "g": "First steps",
+   "t": "Log your first jump",
+   "x": "DZ, aircraft, equipment, Save",
+   "s": 36,
+   "r": "jumps",
+   "k": "jump",
+   "n": 1
+  },
+  {
+   "id": "fast",
+   "g": "Logbook",
+   "t": "Faster ways to log",
+   "x": "Photo of a page, FlySight, many at once",
+   "s": 37,
+   "r": "",
+   "k": "jump",
+   "n": 1
+  },
+  {
+   "id": "find",
+   "g": "Logbook",
+   "t": "Find, select, undo",
+   "x": "Search, filters, long press, Undo",
+   "s": 25,
+   "r": "",
+   "k": "jump",
+   "n": 1
+  },
+  {
+   "id": "sign",
+   "g": "Logbook",
+   "t": "Sign-offs",
+   "x": "Signature on the phone, only if you want it",
+   "s": 20,
+   "r": "",
+   "k": "jump",
+   "n": 1
+  },
+  {
+   "id": "bell",
+   "g": "Logbook",
+   "t": "Ring the bell",
+   "x": "Milestones, cutaways, off landings",
+   "s": 22,
+   "r": "",
+   "k": "jump",
+   "n": 1
+  },
+  {
+   "id": "tunnel",
+   "g": "Wind tunnel",
+   "t": "Sessions and camps",
+   "x": "One session, or many days in one card",
+   "s": 27,
+   "r": "tunnel",
+   "k": "overview",
+   "n": 1
+  },
+  {
+   "id": "stats",
+   "g": "Insights",
+   "t": "Numbers and charts",
+   "x": "Tap any number, change the period",
+   "s": 30,
+   "r": "insights",
+   "k": "overview",
+   "n": 1
+  },
+  {
+   "id": "year",
+   "g": "Insights",
+   "t": "Your year",
+   "x": "One picture, ready to share",
+   "s": 16,
+   "r": "review",
+   "k": "overview",
+   "n": 1
+  },
+  {
+   "id": "fl1",
+   "g": "Formation Lab",
+   "t": "Draw a formation",
+   "x": "Jumpers, turns, symmetry",
+   "s": 49,
+   "r": "dives",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "fl2",
+   "g": "Formation Lab",
+   "t": "Points and Play",
+   "x": "Point by point, movement, video export",
+   "s": 55,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "fl3",
+   "g": "Formation Lab",
+   "t": "Presets, Builder, Slot Swap",
+   "x": "Ready formations, who goes where",
+   "s": 46,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "fl4",
+   "g": "Formation Lab",
+   "t": "Slots, manifest, sharing",
+   "x": "Places in the plane, PDF, JPG",
+   "s": 42,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "map",
+   "g": "DZs, map and events",
+   "t": "Map, DZs and weather",
+   "x": "Pins, aircraft, winds aloft, jump run",
+   "s": 36,
+   "r": "map",
+   "k": "dz",
+   "n": 1
+  },
+  {
+   "id": "events",
+   "g": "DZs, map and events",
+   "t": "Events and calendar",
+   "x": "Find one, say you are going, reminders",
+   "s": 23,
+   "r": "events",
+   "k": "card",
+   "n": 1
+  },
+  {
+   "id": "dates",
+   "g": "Gear and dates",
+   "t": "Repacks and expiry dates",
+   "x": "Service history, phone notifications",
+   "s": 27,
+   "r": "",
+   "k": "rig",
+   "n": 1
+  },
+  {
+   "id": "wl",
+   "g": "Gear and dates",
+   "t": "Canopies and wing loading",
+   "x": "Catalog, sizes, try another canopy",
+   "s": 27,
+   "r": "gear",
+   "k": "dz",
+   "n": 1
+  },
+  {
+   "id": "work",
+   "g": "Work",
+   "t": "Work and payments",
+   "x": "Roles, what is owed, gear payoff",
+   "s": 32,
+   "r": "work",
+   "k": "overview",
+   "n": 1
+  },
+  {
+   "id": "off",
+   "g": "Your data",
+   "t": "Without internet",
+   "x": "Log at the DZ, it is sent by itself",
+   "s": 15,
+   "r": "",
+   "k": "data",
+   "n": 1
+  },
+  {
+   "id": "safe",
+   "g": "Your data",
+   "t": "Lock, export, backup",
+   "x": "PIN, fingerprint, PDF, your Drive",
+   "s": 24,
+   "r": "mydata",
+   "k": "data",
+   "n": 1
+  },
+  {
+   "id": "card",
+   "g": "Your data",
+   "t": "DZ card and Gallery",
+   "x": "Everything the DZ asks, on one page",
+   "s": 22,
+   "r": "gallery",
+   "k": "card",
+   "n": 1
+  }
+ ]
+}
