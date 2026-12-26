@@ -16,20 +16,30 @@
    "id": "start",
    "g": "First steps",
    "t": "Open your logbook",
-   "x": "Sign in, new or existing logbook, Home",
-   "s": 41,
+   "x": "Sign in, new logbook, first questions",
+   "s": 64,
    "r": "overview",
    "k": "start",
-   "n": 1
+   "n": 2
   },
   {
    "id": "profile",
    "g": "First steps",
    "t": "Your Profile and home DZ",
-   "x": "Licence, medical, insurance, weight",
-   "s": 39,
+   "x": "Licence, medical, jumps before the app",
+   "s": 40,
    "r": "profile",
    "k": "profile",
+   "n": 2
+  },
+  {
+   "id": "simple",
+   "g": "First steps",
+   "t": "Simple or Full",
+   "x": "Only the basics, or everything",
+   "s": 36,
+   "r": "",
+   "k": "",
    "n": 1
   },
   {
@@ -233,6 +243,16 @@
    "n": 1
   },
   {
+   "id": "friend",
+   "g": "Your data",
+   "t": "Log out, or lend your phone",
+   "x": "Another account, or a friend for a while",
+   "s": 32,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
    "id": "card",
    "g": "Your data",
    "t": "DZ card and Gallery",
@@ -240,6 +260,16 @@
    "s": 22,
    "r": "gallery",
    "k": "card",
+   "n": 1
+  },
+  {
+   "id": "feedback",
+   "g": "Your data",
+   "t": "Send us feedback",
+   "x": "An idea or a problem, with pictures",
+   "s": 25,
+   "r": "",
+   "k": "",
    "n": 1
   }
  ]
