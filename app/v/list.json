@@ -106,28 +106,38 @@
    "id": "friends",
    "g": "Friends",
    "t": "Add your friends",
-   "x": "Your picture, and what friends see",
-   "s": 34,
+   "x": "Your picture, what they see, and unblock",
+   "s": 40,
    "r": "",
    "k": "",
-   "n": 1
+   "n": 2
   },
   {
    "id": "tag",
    "g": "Friends",
    "t": "Tag friends in a jump",
-   "x": "They get it in their own logbook",
-   "s": 39,
+   "x": "Send it, remove a tag, or merge with yours",
+   "s": 55,
    "r": "",
    "k": "",
-   "n": 1
+   "n": 2
   },
   {
    "id": "rsign",
    "g": "Friends",
    "t": "Get signed from anywhere",
    "x": "Ask a friend to sign on their phone",
-   "s": 40,
+   "s": 46,
+   "r": "",
+   "k": "",
+   "n": 2
+  },
+  {
+   "id": "notif",
+   "g": "Friends",
+   "t": "Know it at once",
+   "x": "Notifications on your phone",
+   "s": 29,
    "r": "",
    "k": "",
    "n": 1
