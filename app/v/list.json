@@ -103,6 +103,36 @@
    "n": 1
   },
   {
+   "id": "friends",
+   "g": "Friends",
+   "t": "Add your friends",
+   "x": "Your picture, and what friends see",
+   "s": 34,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "tag",
+   "g": "Friends",
+   "t": "Tag friends in a jump",
+   "x": "They get it in their own logbook",
+   "s": 39,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
+   "id": "rsign",
+   "g": "Friends",
+   "t": "Get signed from anywhere",
+   "x": "Ask a friend to sign on their phone",
+   "s": 40,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
    "id": "tunnel",
    "g": "Wind tunnel",
    "t": "Sessions and camps",
