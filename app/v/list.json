@@ -275,12 +275,12 @@
   {
    "id": "safe",
    "g": "Your data",
-   "t": "Lock, export, backup",
-   "x": "PIN, fingerprint, PDF, your Drive",
-   "s": 24,
+   "t": "Lock, export, print",
+   "x": "PIN, backup, printed logbook",
+   "s": 36,
    "r": "mydata",
    "k": "data",
-   "n": 1
+   "n": 2
   },
   {
    "id": "friend",
