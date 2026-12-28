@@ -233,8 +233,8 @@ all('video').forEach(x=>{if(x!==m)x.pause()});m.play().catch(()=>{});m.scrollInt
 let r=23,s='';const R=()=>(r=r*16807%2147483647)/2147483647;
 for(let i=0;i<90;i++)s+=`<circle cx="${(R()*1200).toFixed()}" cy="${(R()*500).toFixed()}" r="${(.7+R()*1.5).toFixed(1)}" fill="#fff" opacity="${(.35+R()*.6).toFixed(2)}"/>`;
 $('#st').innerHTML=s;
-/* altimeter: 13,500 ft at the top of the page, 0 at the end */
+/* altimeter: 13,000 ft at the top of the page, 0 at the end */
 $('#tk').innerHTML=Array.from({length:12},(_,i)=>`<path d="M50 8v7" transform="rotate(${i*30} 50 50)"/>`).join('');
-const alt=()=>{const h=document.documentElement.scrollHeight-innerHeight,a=Math.round(13500*(1-Math.min(1,scrollY/h))/100)*100;$('#nd').setAttribute('transform',`rotate(${a/12000*360} 50 50)`);$('#ft').textContent=a.toLocaleString('en-US')};
+const alt=()=>{const h=document.documentElement.scrollHeight-innerHeight,a=Math.round(13000*(1-Math.min(1,scrollY/h))/100)*100;$('#nd').setAttribute('transform',`rotate(${a/12000*360} 50 50)`);$('#ft').textContent=a.toLocaleString('en-US')};
 addEventListener('scroll',alt,{passive:true});addEventListener('resize',alt);alt();
 }</script></body></html>
