@@ -215,7 +215,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 26px}footer nav a{line-height:44px}
 /* When the app is on Google Play, put its link here. Every button and text below changes by itself. */
 const PLAY='';
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
-for(const e of all('[data-play]')){const soon=x=>{const s=document.createElement('span');s.className='soon';s.textContent=x;return s};if(PLAY){const b=document.createElement('a');b.className='btn main';b.textContent='Get it on Google Play';b.href=PLAY;e.replaceWith(b);b.parentNode.append(soon('Coming soon to iPhone (iOS)'))}else e.replaceWith(soon('Coming soon to Google Play and iPhone (iOS)'))}
+for(const e of all('[data-play]')){const soon=x=>{const s=document.createElement('span');s.className='soon';s.textContent=x;return s};if(PLAY){const b=document.createElement('a');b.className='btn main';b.textContent='Get it on Google Play';b.href=PLAY;e.replaceWith(b);b.parentNode.append(soon('Coming soon to the App Store'))}else e.replaceWith(soon('Coming soon to Google Play and the App Store'))}
 if(PLAY){$('[data-when]').textContent='Now. Blue SkyLog is on Google Play.';$('[data-end]').textContent='Your next jump is a good one to start with.';}
 /* film chapters: second, time of day, title */
 const C=[[3.8,'08:10','See the wind before you go up'],[8.8,'09:35','Plan the dive on the ground'],[13.8,'10:24','Log the jump before you pack'],[20.1,'11:40','Tag your friends'],[33.8,'13:05','Get signed from anywhere'],[47.6,'14:30','Tunnel time counts too'],[51.3,'15:40','From paper to phone'],[61.3,'17:20','Who still owes you?'],[65,'19:05','Jump 300? Ring the bell!']];
