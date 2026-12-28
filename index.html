@@ -1,11 +1,230 @@
 <!DOCTYPE html>
-<!-- © 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved). -->
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blue SkyLog</title><link rel="icon" href="logo-mark.png"><style>body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0b1b33;background:#f4f8ff}main{max-width:760px;margin:0 auto;padding:28px 20px 60px}header{display:flex;align-items:center;gap:14px}header img{width:64px;height:64px}h1{margin:0;font-size:30px}h2{font-size:20px;margin-top:28px}a{color:#0a52c9}.notice{background:#fff4d6;padding:10px 14px;border-radius:10px}.mute{color:#5a6b85}.lang{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.lang a{padding:6px 12px;border:1.5px solid #c9d8f0;border-radius:10px;text-decoration:none}footer{margin-top:40px;font-size:14px;color:#5a6b85;border-top:1px solid #d5e3f7;padding-top:14px}.copy{font-weight:600}</style><style>html.en [lang=el],html.el [lang=en],html.en .lghead,html.el .lghead,html.en main>hr,html.el main>hr,html.en .sep,html.el .sep{display:none!important}#sw{display:none;font:inherit;color:#0a52c9;background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}html.en #sw,html.el #sw{display:inline-block}</style><script>(function(){var d=document.documentElement,l=(/[?&]lang=(el|en)/.exec(location.search)||[])[1];try{l=l||localStorage.getItem('bsl.site')}catch(e){}
-if(l!=='el'&&l!=='en')l=/^el/i.test(navigator.language||'')?'el':'en';function set(x){l=x;d.lang=x;d.className=x}set(l);
-addEventListener('DOMContentLoaded',function(){var b=document.getElementById('sw');function t(){b.textContent=l==='en'?'Ελληνικά':'English'}t();b.onclick=function(){set(l==='en'?'el':'en');try{localStorage.setItem('bsl.site',l)}catch(e){}t();scrollTo(0,0)}})})()</script></head>
-<body><main><header><img src="logo-mark.png" alt="Blue SkyLog"><h1>Blue SkyLog</h1></header>
-<nav class="lang"><a href="index.html"><span lang="en">Home</span><span class="sep"> / </span><span lang="el">Αρχική</span></a><a href="privacy.html"><span lang="en">Privacy</span><span class="sep"> / </span><span lang="el">Απόρρητο</span></a><a href="terms.html"><span lang="en">Terms</span><span class="sep"> / </span><span lang="el">Όροι</span></a><a href="support.html"><span lang="en">Support</span><span class="sep"> / </span><span lang="el">Υποστήριξη</span></a><a href="delete-account.html"><span lang="en">Delete account</span><span class="sep"> / </span><span lang="el">Διαγραφή</span></a><a href="copyright.html">Copyright</a></nav>
-<button id="sw" type="button"></button>
-<p class="lghead">ENGLISH</p><section lang="en"><p>Blue SkyLog is a digital skydiving and wind tunnel logbook: jumps, instructor signatures, gear, DZs, statistics, map and weather.</p><p>Each user signs in with their Google account and their logbook is a Google Sheet in their own Google Drive. The app only asks to see files it creates or that the user picks (drive.file), the account email and, if you want it, its own calendar for expiry dates and events. It cannot access the rest of the Drive and does not keep your logbook on its own servers.</p></section>
-<hr><p class="lghead">ΕΛΛΗΝΙΚΑ</p><section lang="el"><p>Το Blue SkyLog είναι ψηφιακό logbook για αλεξίπτωτο πτώσης και wind tunnel: άλματα, υπογραφές εκπαιδευτών, εξοπλισμός, DZ, στατιστικά, χάρτης και καιρός.</p><p>Κάθε χρήστης συνδέεται με τον λογαριασμό Google του και το logbook του είναι ένα Google Sheet στο δικό του Google Drive. Η εφαρμογή ζητά μόνο το δικαίωμα να βλέπει τα αρχεία που δημιουργεί η ίδια ή που ο χρήστης της επιλέγει (drive.file), το email του λογαριασμού και, αν το θέλεις, ένα δικό της ημερολόγιο για λήξεις και events. Δεν έχει πρόσβαση στο υπόλοιπο Drive και δεν κρατά το logbook σου σε δικούς της servers.</p></section>
-<footer>© 2026 LP (Blue SkyLog). Με επιφύλαξη παντός δικαιώματος (All Rights Reserved).</footer></main></body></html>
+<!-- © 2026 Blue SkyLog. All Rights Reserved. -->
+<html lang="en"><head><meta charset="utf-8">
+<title>Blue SkyLog</title>
+<meta name="claude:search" content="Presentation website of Blue SkyLog, a digital skydiving and wind tunnel logbook for Android. Visitors watch the short film, see the app's screens, read what it does and where the data is kept, and find the Google Play button. A blue sky page that goes from morning to night, with skydivers, clouds and a red canopy. Also called landing page or app homepage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Blue SkyLog is a digital logbook for skydivers: jumps, signatures, wind tunnel time, formations, gear and weather, kept in your own Google Drive.">
+<meta name="theme-color" content="#0d3f9c">
+<meta property="og:type" content="website"><meta property="og:title" content="Blue SkyLog. Every jump counts.">
+<meta property="og:description" content="Your complete digital skydiving logbook, in your own Google Drive.">
+<meta property="og:url" content="https://blueskylog.github.io/"><meta property="og:image" content="https://blueskylog.github.io/home/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="home/icon.png"><link rel="preload" as="font" type="font/woff2" href="home/barlow-semi-condensed-latin-800-normal.woff2" crossorigin>
+<style>
+@font-face{font-family:B;font-weight:400;src:url(home/barlow-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:B;font-weight:600;src:url(home/barlow-latin-600-normal.woff2);font-display:swap}
+@font-face{font-family:BC;font-weight:700;src:url(home/barlow-semi-condensed-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:BC;font-weight:800;src:url(home/barlow-semi-condensed-latin-800-normal.woff2);font-display:swap}
+:root{color-scheme:light;--navy:#071a3d;--blue:#1558c9;--coral:#ff6b4a;--sun:#ffd98a;--day:#eaf5ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#0a1230;color:var(--navy);font:400 17px/1.55 B,system-ui,sans-serif;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+h1,h2{font:800 clamp(34px,4.6vw,56px)/1.04 BC,'Arial Narrow',sans-serif;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(46px,7vw,88px);line-height:.98}
+h3{font:700 23px/1.2 BC,'Arial Narrow',sans-serif}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+.band{position:relative;padding:clamp(56px,8vw,112px) max(5vw,18px)}
+.in{position:relative;max-width:1180px;margin:auto}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.5;max-width:34em;margin-top:18px;text-wrap:pretty}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.white{color:#fff}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#0d3f9c;color:#fff}
+header .in{display:flex;align-items:center;gap:26px;height:64px;max-width:none;padding:0 max(5vw,18px)}
+header .me{display:flex;align-items:center;gap:10px;font:700 22px/1 BC,sans-serif;text-decoration:none;margin-right:auto;min-height:44px}
+header .me img{width:36px;height:36px;border-radius:9px}
+header nav{display:flex;gap:24px}header nav a{text-decoration:none;font-weight:600;font-size:16px;line-height:44px}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+/* buttons */
+.act:has(a[href^="https://play"]) #watch{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffff9c}.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:14px;font:600 18px/1.1 B,sans-serif;text-decoration:none;border:0;cursor:pointer;color:inherit;background:none}
+.btn.main{background:var(--coral);color:#260800}.btn.line{box-shadow:inset 0 0 0 2px #ffffff9c;color:#fff}.btn.line:hover{background:#ffffff1f}
+.soon{flex-basis:100%;order:-1;color:var(--sun);font-weight:600}a.btn.main:hover{background:#ff8064}
+.fine{margin-top:16px;font-size:16px}
+/* phone */
+.ph{border-radius:clamp(26px,3.2vw,40px);background:#050b17;padding:8px;box-shadow:0 0 0 1.5px #5f7ba8,0 30px 60px -12px #03102ea6}
+.ph img{width:100%;height:auto;border-radius:clamp(19px,2.6vw,33px)}
+/* hero */
+#top{background:linear-gradient(180deg,#0d3f9c,#1a63d4 58%,#3f93ea);padding-block:clamp(40px,5vw,72px) 0;overflow:hidden}
+#top .two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}
+#top .txt{padding-bottom:clamp(40px,12vw,170px)}
+.scene{position:relative;padding:10px 0 clamp(60px,9vw,130px)}
+.scene .ph{width:min(330px,68%);margin:auto;transform:rotate(3deg)}
+.dv{position:absolute;aspect-ratio:1568/1220;animation:f 6s ease-in-out infinite alternate}
+.d1{width:40%;left:-17%;top:56%;z-index:2}.d2{width:27%;right:-3%;top:10%;animation-delay:-2s}.d3{width:20%;right:0;top:58%;animation-delay:-4s;z-index:2}
+@keyframes f{to{translate:0 -18px;rotate:3deg}}
+.plane{position:absolute;width:clamp(200px,23vw,320px);right:34%;top:26px;animation:fly 4s ease-in-out infinite alternate}@keyframes fly{to{translate:-10px 6px}}.wind{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}.wind path{opacity:0;animation:wind 1.35s linear infinite}@keyframes wind{0%{translate:-14px 0;opacity:0}25%{opacity:.9}100%{translate:40px 0;opacity:0}}
+.cl{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(70px,11vw,170px);z-index:3}
+/* film */
+#film{background:var(--day)}
+#film .two{grid-template-columns:minmax(0,360px) minmax(0,1fr);justify-content:center;gap:clamp(32px,7vw,100px)}
+#film .ph{width:100%;max-width:360px;margin:auto}
+video{width:100%;aspect-ratio:9/16;border-radius:32px;background:#122a63}
+.ch{margin-top:26px}
+.ch button{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:baseline;width:100%;min-height:48px;padding:10px 12px;margin-inline:-12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;cursor:pointer;font:700 23px/1.2 BC,sans-serif}
+.ch button b{font:600 17px/1 B,sans-serif;color:#0f4bb0;font-variant-numeric:tabular-nums}
+.ch button:hover{background:#d3e8fd}.ch button[aria-current=true]{background:var(--navy);color:#fff}.ch button[aria-current=true] b{color:var(--sun)}
+/* features */
+.pts{margin-top:28px;display:grid;gap:20px}.pts p{margin-top:4px;max-width:36em}
+.how{display:inline-block;margin-top:26px;font-weight:600;line-height:44px;text-underline-offset:5px;text-decoration-thickness:2px}
+#log{background:linear-gradient(180deg,var(--day),#fff)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);max-width:560px;margin:auto}
+.duo .ph:last-child{margin-top:clamp(30px,5vw,70px)}
+.one{max-width:320px;margin:auto}
+#together{background:#fff}
+#lab{background:#1150b8;background-image:linear-gradient(#ffffff17 2px,transparent 2px),linear-gradient(90deg,#ffffff17 2px,transparent 2px);background-size:64px 64px;background-position:center}
+#prog{background:linear-gradient(180deg,#28317f,#6d2f7e 52%,#b83f5c)}
+#prog .hd{display:grid;grid-template-columns:1fr 1fr;gap:20px 60px;align-items:end}#prog .hd .lead{margin:0}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:48px}
+.tri .ph{height:clamp(330px,38vw,470px);overflow:hidden;padding-bottom:0;border-radius:36px 36px 0 0;box-shadow:0 0 0 1.5px #ffffff59}
+.tri .ph img{border-radius:29px 29px 0 0}
+.tri .cap{background:#1d1547;border-radius:0 0 22px 22px;padding:20px 22px 24px;height:auto;position:relative;box-shadow:0 0 0 1.5px #ffffff59}
+.tri article{display:grid;grid-template-rows:auto 1fr}.tri p{margin-top:6px}
+#all{background:#1d1547}
+.list{columns:3;column-gap:48px;margin-top:40px}
+.list div{break-inside:avoid;padding:0 0 28px}.list p{margin-top:4px;color:#dcd8f5}
+#data{background:#121238}
+#data dl{display:grid;gap:22px}#data dt{font:700 23px/1.2 BC,sans-serif;color:var(--sun)}#data dd{margin-top:4px;color:#dfe5fb}
+#ask{background:#0a1230}
+details{border-top:1px solid #ffffff38}details:last-of-type{border-bottom:1px solid #ffffff38}
+summary{cursor:pointer;padding:18px 44px 18px 0;font:700 22px/1.25 BC,sans-serif;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid var(--sun);border-width:0 3px 3px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg);top:30px}
+details p{padding:0 44px 22px 0;color:#dfe5fb;max-width:46em}
+#ask .two{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);align-items:start}
+#end{background:linear-gradient(180deg,#0a1230,#143173);text-align:center;overflow:hidden;padding-bottom:0}
+#end .can{width:min(340px,70vw);margin:0 auto 10px;animation:sw 5s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes sw{from{rotate:-3deg}to{rotate:3deg}}
+#end .lead,#end h2{margin-inline:auto}#end .act{justify-content:center}#end .soon{text-align:center}
+.moon{position:absolute;right:8%;top:6%;width:clamp(48px,7vw,92px)}
+.st{position:absolute;inset:0;width:100%;height:46%}
+.gr{display:block;width:100vw;margin-left:calc(50% - 50vw);max-width:none;height:clamp(70px,10vw,150px);margin-top:50px}
+footer{background:#050d22;color:#d5def5;padding:36px max(5vw,18px) 44px;font-size:16px}
+footer .in{display:grid;grid-template-columns:150px 1fr;gap:30px 48px;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px}footer nav a{line-height:44px}footer p{margin-top:10px}
+/* altimeter */
+.alt{position:fixed;right:22px;bottom:22px;z-index:15;width:92px;height:92px;pointer-events:none}
+@media(max-width:1340px){.alt{display:none}}
+@media(max-width:900px){header nav{display:none}.two,#top .two,#ask .two,#prog .hd{grid-template-columns:minmax(0,1fr)}.list{columns:2}.plane{display:none}#top .txt{padding-bottom:0}.scene{max-width:480px;width:100%;margin:auto}.scene .ph{width:62%}.d1{left:-6%;width:36%}.pic{order:2}}
+@media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr);max-width:400px;margin-inline:auto}#film .two{grid-template-columns:minmax(0,1fr)}#film .ph{max-width:320px}.tri .ph{height:360px}}
+@media(max-width:560px){.list{columns:1}.btn{width:100%;justify-content:center}footer .in{grid-template-columns:1fr}footer img{width:120px}}
+@media(prefers-reduced-motion:reduce){.wind path{opacity:.7}*{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<header><div class="in"><a class="me" href="#top"><img src="home/icon.png" alt="">Blue SkyLog™</a>
+<nav aria-label="Sections"><a href="#film">Film</a><a href="#log">What it does</a><a href="#data">Your data</a><a href="#ask">Questions</a></nav></div></header>
+
+<main>
+<section class="band white" id="top"><svg class="plane" viewBox="0 -14 320 72" aria-hidden="true"><g transform="translate(0 12)"><path d="M8 34 Q14 16 44 14 L118 16 L150 -8 L164 -8 L156 22 Q154 34 136 36 L30 44 Q8 44 8 34Z" fill="#f4f7fc"></path><path d="M10 36 L150 29 L136 36 L30 44 Q12 44 10 36Z" fill="#ff7052"></path><path d="M40 14 H112 L104 8 H48Z" fill="#c8d5e8"></path><path d="M28 19 L40 17 L38 25 L22 27Z" fill="#26508f"></path><g fill="#26508f"><rect x="48" y="19" width="9" height="8" rx="2"></rect><rect x="62" y="19" width="9" height="8" rx="2"></rect></g><rect x="86" y="18" width="20" height="17" rx="2" fill="#0b1c3a"></rect><ellipse cx="6" cy="33" rx="2.6" ry="21" fill="#dfe8f5" opacity=".75"></ellipse></g><g class="wind"><path d="M178 8q14 -5 28 0t28 0t28 0" style="animation-delay:0s"/><path d="M168 24q14 -5 28 0t28 0t28 0" style="animation-delay:-0.45s"/><path d="M190 40q14 -5 28 0t28 0t28 0" style="animation-delay:-0.9s"/><path d="M182 52q14 -5 28 0t28 0t28 0" style="animation-delay:-0.2s"/></g></svg>
+<div class="in two"><div class="txt"><h1>Every jump counts.</h1>
+<p class="lead">Blue SkyLog is your complete digital skydiving logbook. Log the jump, get it signed, plan the next one, and keep it all in your own Google Drive.</p>
+<div class="act"><span data-play></span><a class="btn main" href="#film" id="watch">Watch the film</a></div>
+<p class="fine">Free, with no ads. For Android first.</p></div>
+<div class="scene"><img class="dv d2" src="home/diver.webp" alt=""><img class="dv d1" src="home/diver.webp" alt=""><img class="dv d3" src="home/diver.webp" alt="">
+<div class="ph"><img src="home/overview.webp" width="640" height="1184" alt="The app's home screen: 248 total jumps, freefall time, tunnel time and a New jump button"></div></div></div>
+<svg class="cl" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170V96c40-34 96-30 126 2 22-52 112-62 146-8 34-26 86-18 104 14 40-30 92-22 112 8 26-62 132-74 168-6 30-28 82-22 104 8 36-50 124-46 152 6 30-30 78-28 100 2 40-52 130-44 188 0v48z" fill="#eaf5ff"/></svg></section>
+
+<section class="band" id="film"><div class="in two"><div class="ph"><video id="v" controls playsinline preload="none" poster="home/film.jpg" src="home/film.mp4" aria-label="Blue SkyLog film, 80 seconds, music only with text on screen"></video></div>
+<div><h2>One day. One app.</h2><p class="lead">A day at the DZ in 80 seconds. Pick a moment to jump to it.</p><div class="ch" id="ch"></div></div></div></section>
+
+<section class="band" id="log"><div class="in two"><div><h2>Log a jump before you pack</h2>
+<div class="pts"><div><h3>A few taps</h3><p>Copy the details from your last jump and change only what is new. Choose Simple for the basics, or Full for everything.</p></div>
+<div><h3>Bring your old logbook</h3><p>Import from photos of the pages, Excel, CSV or PDF. You check it before it is saved.</p></div>
+<div><h3>No signal, no problem</h3><p>The app opens and logs without internet. Your jumps reach your Google Drive when you are back online.</p></div>
+<div><h3>Ring the bell</h3><p>At a milestone jump you get a bell to ring on your phone, with sound.</p></div></div>
+<a class="how" href="https://blueskylog.github.io/app/v/jump.mp4">See how to log a jump (36 s)</a></div>
+<div class="one"><div class="ph"><img loading="lazy" src="home/jumps.webp" width="640" height="1184" alt="The jump log, with total jumps, this year's jumps, freefall time and search"></div></div></div></section>
+
+<section class="band" id="together"><div class="in two"><div class="duo pic"><div class="ph"><img loading="lazy" src="home/tag.webp" width="640" height="1184" alt="Choosing friends to tag in jump 247"></div><div class="ph"><img loading="lazy" src="home/sign.webp" width="640" height="1184" alt="A message that a friend signed three jumps"></div></div>
+<div><h2>One logs it, everyone has it</h2>
+<div class="pts"><div><h3>Tag the friends you jumped with</h3><p>They get the jump in their own Blue SkyLog and decide if they add it. Their gear, notes and signature stay their own.</p></div>
+<div><h3>Get signed, here or from anywhere</h3><p>A skydiver who was there signs on your phone, or on theirs if they have already left the DZ.</p></div>
+<div><h3>Signed means locked</h3><p>The details of a signed jump are locked, and if something changes later, it shows.</p></div></div>
+<a class="how" href="https://blueskylog.github.io/app/v/tag.mp4">See how to tag friends (55 s)</a></div></div></section>
+
+<section class="band white" id="lab"><div class="in two"><div><h2>Plan the dive on the ground</h2><p class="lead">In Formation Lab you draw the formation, press Play and watch everyone move from point to point.</p>
+<div class="pts"><div><h3>Start from a ready formation</h3><p>FS, freefly and bigways of up to 16 people, or build your own.</p></div>
+<div><h3>Know your slot</h3><p>Exit slots by aircraft, a manifest list with names, and Slot Swap, a memory game for who goes where.</p></div>
+<div><h3>Send it to the group</h3><p>Share the dive as a video, a picture or a PDF.</p></div></div>
+<a class="how" href="https://blueskylog.github.io/app/v/fl2.mp4">See points and Play (55 s)</a></div>
+<div class="one"><div class="ph"><img loading="lazy" src="home/dive.webp" width="640" height="1184" alt="Formation Lab with an 8-way snowflake formation"></div></div></div></section>
+
+<section class="band white" id="prog"><div class="in"><div class="hd"><h2>See how far you’ve come</h2><p class="lead">Every number in the app opens to the jumps behind it, and the year ends with a summary you can share.</p></div>
+<div class="tri"><article><div class="ph"><img loading="lazy" src="home/insights.webp" width="640" height="1184" alt="Charts of jump progression and jumps per year"></div><div class="cap"><h3>Your progress</h3><p>Totals and charts by month, DZ, aircraft, discipline and gear, with your openings.</p></div></article>
+<article><div class="ph"><img loading="lazy" src="home/tunnel.webp" width="640" height="1184" alt="Wind tunnel page with total time and sessions"></div><div class="cap"><h3>Your tunnel time</h3><p>A separate log for sessions and whole camps, with your total time.</p></div></article>
+<article><div class="ph"><img loading="lazy" src="home/weather.webp" width="640" height="1184" alt="Weather for a DZ with wind, gusts, humidity and clouds"></div><div class="cap"><h3>Your DZ’s weather</h3><p>The forecast and winds aloft before you go up, for the DZ you choose.</p></div></article></div></div></section>
+
+<section class="band white" id="all"><div class="in"><h2>And the rest of your life in the sport</h2><div class="list">
+<div><h3>Gear</h3><p>Container, canopies, AAD, helmet and altimeter, with photos, serial numbers, service history and jumps on each canopy.</p></div>
+<div><h3>Wing loading</h3><p>From your weight and the canopy you fly, with a catalog to try other sizes.</p></div>
+<div><h3>Dates that expire</h3><p>Licence, medical, membership, insurance and repack, with reminders on your phone.</p></div>
+<div><h3>DZ card</h3><p>One page with all you need when you arrive at a new DZ, to print or save as PDF.</p></div>
+<div><h3>Map of DZs and tunnels</h3><p>Where they are, and which aircraft each DZ flies.</p></div>
+<div><h3>Events</h3><p>Boogies, camps and competitions by continent and country, straight to your calendar.</p></div>
+<div><h3>Work in the sport</h3><p>What you earned from jumps, tunnel and ground jobs, and who still owes you.</p></div>
+<div><h3>FlySight and altimeter</h3><p>Import a FlySight file, or a photo of your altimeter’s screen.</p></div>
+<div><h3>Printed logbook</h3><p>Print your jumps as an A5 logbook, or keep it as a PDF.</p></div>
+</div></div></section>
+
+<section class="band white" id="data"><div class="in two"><div><h2>Your logbook belongs to you</h2><p class="lead">It stays in your own Google Drive. If you ever stop using the app, your jumps are still there.</p>
+<a class="how" href="https://blueskylog.github.io/privacy-android.html">Read the privacy policy</a></div>
+<dl><div><dt>We cannot open your logbook</dt><dd>The app sees only the files it creates or that you pick, never the rest of your Drive. It uses your account email to sign you in, and writes your dates to its own Google calendar only if you turn that on.</dd></div>
+<div><dt>You choose what leaves your phone</dt><dd>Only what you send, such as a tag, a signature request or feedback, passes through our server.</dd></div>
+<div><dt>No ads and no tracking</dt><dd>There are no advertising cookies and no analytics.</dd></div>
+<div><dt>Take it with you, or delete it</dt><dd>Lock it with a PIN or fingerprint, export to PDF, CSV and JSON, or delete your account from inside the app.</dd></div></dl></div></section>
+
+<section class="band white" id="ask"><div class="in two"><h2>Good to know</h2><div>
+<details open><summary>When can I get it?</summary><p data-when>Blue SkyLog is getting ready for Google Play. This page will have the button as soon as it is out.</p></details>
+<details><summary>Is there an iPhone version?</summary><p>It is coming soon. Blue SkyLog starts on Android.</p></details>
+<details><summary>What do I need?</summary><p>An Android phone and a Google account.</p></details>
+<details><summary>Will my federation or DZ accept it?</summary><p>That is for them to decide and the rules differ, so ask before you stop using your paper logbook. Blue SkyLog is not approved or endorsed by any federation.</p></details>
+<details><summary>Can I rely on it for safety?</summary><p>Weather, wing loading and reminders are only aids. Always follow your drop zone, instructor and rigger.</p></details>
+</div></div></section>
+
+<section class="band white" id="end"><svg class="st" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="st"></svg>
+<svg class="moon" viewBox="-80 -80 160 160" aria-hidden="true"><path d="M20-75A78 78 0 1 1-76 18 68 68 0 0 0 20-75Z" fill="#fff3d0"/></svg>
+<div class="in"><svg class="can" viewBox="84 44 272 256" aria-hidden="true"><defs><linearGradient id="cgZ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8466"></stop><stop offset="1" stop-color="#e8401f"></stop></linearGradient>
+<clipPath id="ccZ"><path d="M86 96C150 40 290 40 354 96L346 116C284 70 156 70 94 116Z"></path></clipPath></defs><path d="M86 96C150 40 290 40 354 96L346 116C284 70 156 70 94 116Z" fill="url(#cgZ)"></path>
+<g clip-path="url(#ccZ)" stroke="#c9391d" stroke-width="2"><path d="M122 40v90M158 40v90M194 40v90M230 40v90M266 40v90M302 40v90M330 40v90"></path></g>
+<path d="M94 116C156 70 284 70 346 116L342 124C282 82 158 82 98 124Z" fill="#a92d15"></path>
+<path d="M88 95C150 42 290 42 352 95" fill="none" stroke="#ffc2b3" stroke-width="3" stroke-linecap="round"></path>
+<g stroke="#fff" stroke-opacity=".8" stroke-width="1.3"><path d="M98 122L214 228M140 100L216 228M180 88L218 228M220 84L220 228M260 88L222 228M300 100L224 228M342 122L226 228"></path></g>
+<g stroke="#6f9bea" stroke-linecap="round"><path d="M216 254L209 232M224 254L231 232" stroke-width="6"></path><path d="M220 252V276" stroke-width="12"></path><path d="M217 276L209 298M223 276L233 296" stroke-width="7"></path></g>
+<rect x="226" y="252" width="8" height="18" rx="3" fill="#ff6a4d"></rect>
+<circle cx="220" cy="243" r="8" fill="#fff"></circle><path d="M214 244a6 4 0 0 0 12 0z" fill="#0b1b33"></path>
+</svg>
+<h2>Blue skies</h2><p class="lead" data-end>Every jump counts, and your logbook is on its way to your phone.</p>
+<div class="act"><span data-play></span></div>
+<svg class="gr" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150V70Q180 10 400 66T820 50T1200 74V150Z" fill="#0c2355"/><path d="M0 150V112Q260 62 560 106T1200 96V150Z" fill="#050d22"/></svg></div></section>
+</main>
+
+<footer><div class="in"><img loading="lazy" src="home/logo.webp" width="720" height="620" style="height:auto" alt="Blue SkyLog"><div>
+<nav aria-label="Legal and support"><a href="https://blueskylog.github.io/privacy-android.html">Privacy</a><a href="https://blueskylog.github.io/terms.html">Terms</a><a href="https://blueskylog.github.io/support.html">Support</a><a href="https://blueskylog.github.io/delete-account.html">Delete account</a><a href="https://blueskylog.github.io/copyright.html">Copyright</a><a href="https://blueskylog.github.io/privacy.html">Privacy of the web app</a></nav>
+<p>App screens show demo data. Google Play is a trademark of Google LLC.</p><p>© 2026 Blue SkyLog. All Rights Reserved.</p></div></div></footer>
+
+<svg class="alt" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#050d22" stroke="#fff" stroke-width="4"/><g id="tk" stroke="#fff" stroke-width="2.5"></g><g id="nd"><path d="M50 57L46.500 50 50 14 53.500 50Z" fill="#ff6b4a"/></g><circle cx="50" cy="50" r="5" fill="#fff"/><text id="ft" x="50" y="78" fill="#fff" text-anchor="middle" font-family="B,sans-serif" font-weight="600" font-size="13"></text></svg>
+
+<script>{
+/* When the app is on Google Play, put its link here. Every button and text below changes by itself. */
+const PLAY='';
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+for(const e of all('[data-play]')){const soon=x=>{const s=document.createElement('span');s.className='soon';s.textContent=x;return s};if(PLAY){const b=document.createElement('a');b.className='btn main';b.textContent='Get it on Google Play';b.href=PLAY;e.replaceWith(b);b.parentNode.append(soon('Coming soon to iPhone (iOS)'))}else e.replaceWith(soon('Coming soon to Google Play and iPhone (iOS)'))}
+if(PLAY){$('[data-when]').textContent='Now. Blue SkyLog is on Google Play.';$('[data-end]').textContent='Your next jump is a good one to start with.';}
+/* film chapters: second, time of day, title */
+const C=[[3.8,'08:10','See the wind before you go up'],[8.8,'09:35','Plan the dive on the ground'],[13.8,'10:24','Log the jump before you pack'],[20.1,'11:40','Tag your friends'],[33.8,'13:05','Get signed from anywhere'],[47.6,'14:30','Tunnel time counts too'],[51.3,'15:40','From paper to phone'],[61.3,'17:20','Who still owes you?'],[65,'19:05','Jump 300? Ring the bell!']];
+const v=$('#v'),ch=$('#ch');
+ch.innerHTML=C.map(c=>`<button type="button"><b>${c[1]}</b>${c[2]}</button>`).join('');
+const play=s=>{const go=()=>{v.currentTime=s;v.play().catch(()=>{})};if(v.readyState)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}};
+[...ch.children].forEach((b,i)=>b.onclick=()=>{play(C[i][0]);if(innerWidth<760)v.scrollIntoView({block:'center'})});
+$('#watch').onclick=()=>{v.play().catch(()=>{})};
+v.ontimeupdate=()=>{let k=-1;C.forEach((c,i)=>{if(v.currentTime>=c[0]-.1)k=i});if(v.currentTime>72.5)k=-1;[...ch.children].forEach((b,i)=>b.setAttribute('aria-current',i===k))};
+/* stars */
+let r=23,s='';const R=()=>(r=r*16807%2147483647)/2147483647;
+for(let i=0;i<90;i++)s+=`<circle cx="${(R()*1200).toFixed()}" cy="${(R()*500).toFixed()}" r="${(.7+R()*1.5).toFixed(1)}" fill="#fff" opacity="${(.35+R()*.6).toFixed(2)}"/>`;
+$('#st').innerHTML=s;
+/* altimeter: 13,500 ft at the top of the page, 0 at the end */
+$('#tk').innerHTML=Array.from({length:12},(_,i)=>`<path d="M50 8v7" transform="rotate(${i*30} 50 50)"/>`).join('');
+const alt=()=>{const h=document.documentElement.scrollHeight-innerHeight,a=Math.round(13500*(1-Math.min(1,scrollY/h))/100)*100;$('#nd').setAttribute('transform',`rotate(${a/12000*360} 50 50)`);$('#ft').textContent=a.toLocaleString('en-US')};
+addEventListener('scroll',alt,{passive:true});addEventListener('resize',alt);alt();
+}</script></body></html>
