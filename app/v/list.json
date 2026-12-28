@@ -103,6 +103,16 @@
    "n": 1
   },
   {
+   "id": "count",
+   "g": "Logbook",
+   "t": "Jump counter (Beta)",
+   "x": "Coming soon, first on iPhone",
+   "s": 54,
+   "r": "",
+   "k": "",
+   "n": 1
+  },
+  {
    "id": "friends",
    "g": "Friends",
    "t": "Add your friends",
