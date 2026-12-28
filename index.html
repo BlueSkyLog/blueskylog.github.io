@@ -133,7 +133,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 26px}footer nav a{line-height:44px}
 <div><h3>Bring your old logbook</h3><p>Import from photos of the pages, Excel, CSV or PDF. You check it before it is saved.</p></div>
 <div><h3>No signal, no problem</h3><p>The app opens and logs without internet. Your jumps reach your Google Drive when you are back online.</p></div>
 <div><h3>Ring the bell</h3><p>At a milestone jump you get a bell to ring on your phone, with sound.</p></div></div>
-<a class="how" href="https://blueskylog.github.io/app/v/jump.mp4">See how to log a jump (36 s)</a></div>
+<a class="how" href="app/v/jump.mp4" data-v="jump">▶ Watch how to log a jump (36 s)</a></div>
 <div class="one"><div class="ph"><img loading="lazy" src="home/jumps.webp" width="640" height="1184" alt="The jump log, with total jumps, this year's jumps, freefall time and search"></div></div></div></section>
 
 <section class="band" id="together"><div class="in two"><div class="duo pic"><div class="ph"><img loading="lazy" src="home/tag.webp" width="640" height="1184" alt="Choosing friends to tag in jump 247"></div><div class="ph"><img loading="lazy" src="home/sign.webp" width="640" height="1184" alt="A message that a friend signed three jumps"></div></div>
@@ -141,13 +141,13 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 26px}footer nav a{line-height:44px}
 <div class="pts"><div><h3>Tag the friends you jumped with</h3><p>They get the jump in their own Blue SkyLog and decide if they add it. Their gear, notes and signature stay their own.</p></div>
 <div><h3>Get signed, here or from anywhere</h3><p>A skydiver who was there signs on your phone, or on theirs if they have already left the DZ.</p></div>
 <div><h3>Signed means locked</h3><p>The details of a signed jump are locked, and if something changes later, it shows.</p></div></div>
-<a class="how" href="https://blueskylog.github.io/app/v/tag.mp4">See how to tag friends (55 s)</a></div></div></section>
+<a class="how" href="app/v/tag.mp4" data-v="tag">▶ Watch how to tag friends (55 s)</a></div></div></section>
 
 <section class="band white" id="lab"><div class="in two"><div><h2>Plan the dive on the ground</h2><p class="lead">In Formation Lab you draw the formation, press Play and watch everyone move from point to point.</p>
 <div class="pts"><div><h3>Start from a ready formation</h3><p>FS, freefly and bigways of up to 16 people, or build your own.</p></div>
 <div><h3>Know your slot</h3><p>Exit slots by aircraft, a manifest list with names, and Slot Swap, a memory game for who goes where.</p></div>
 <div><h3>Send it to the group</h3><p>Share the dive as a video, a picture or a PDF.</p></div></div>
-<a class="how" href="https://blueskylog.github.io/app/v/fl2.mp4">See points and Play (55 s)</a></div>
+<a class="how" href="app/v/fl2.mp4" data-v="fl2">▶ Watch points and Play (55 s)</a></div>
 <div class="one"><div class="ph"><img loading="lazy" src="home/dive.webp" width="640" height="1184" alt="Formation Lab with an 8-way snowflake formation"></div></div></div></section>
 
 <section class="band white" id="prog"><div class="in"><div class="hd"><h2>See how far you’ve come</h2><p class="lead">Every number in the app opens to the jumps behind it, and the year ends with a summary you can share.</p></div>
@@ -215,10 +215,14 @@ if(PLAY){$('[data-when]').textContent='Now. Blue SkyLog is on Google Play.';$('[
 const C=[[3.8,'08:10','See the wind before you go up'],[8.8,'09:35','Plan the dive on the ground'],[13.8,'10:24','Log the jump before you pack'],[20.1,'11:40','Tag your friends'],[33.8,'13:05','Get signed from anywhere'],[47.6,'14:30','Tunnel time counts too'],[51.3,'15:40','From paper to phone'],[61.3,'17:20','Who still owes you?'],[65,'19:05','Jump 300? Ring the bell!']];
 const v=$('#v'),ch=$('#ch');
 ch.innerHTML=C.map(c=>`<button type="button"><b>${c[1]}</b>${c[2]}</button>`).join('');
-const play=s=>{const go=()=>{v.currentTime=s;v.play().catch(()=>{})};if(v.readyState)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}};
+const play=s=>{all('video').forEach(x=>{if(x!==v)x.pause()});const go=()=>{v.currentTime=s;v.play().catch(()=>{})};if(v.readyState)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}};
 [...ch.children].forEach((b,i)=>b.onclick=()=>{play(C[i][0]);if(innerWidth<760)v.scrollIntoView({block:'center'})});
 $('#watch').onclick=()=>{v.play().catch(()=>{})};
 v.ontimeupdate=()=>{let k=-1;C.forEach((c,i)=>{if(v.currentTime>=c[0]-.1)k=i});if(v.currentTime>72.5)k=-1;[...ch.children].forEach((b,i)=>b.setAttribute('aria-current',i===k))};
+/* short guide videos play inside the page, in the phone beside the text */
+for(const a of all('[data-v]'))a.onclick=e=>{e.preventDefault();const sec=a.closest('section'),box=sec.querySelector('.duo,.one');let m=box.querySelector('video');
+if(!m){box.className=box.className.replace('duo','one');box.innerHTML='<div class="ph"><video controls playsinline></video></div>';m=box.querySelector('video');m.src=a.getAttribute('href');m.setAttribute('aria-label',a.textContent.replace('▶ ',''))}
+all('video').forEach(x=>{if(x!==m)x.pause()});m.play().catch(()=>{});m.scrollIntoView({block:'center'})};
 /* stars */
 let r=23,s='';const R=()=>(r=r*16807%2147483647)/2147483647;
 for(let i=0;i<90;i++)s+=`<circle cx="${(R()*1200).toFixed()}" cy="${(R()*500).toFixed()}" r="${(.7+R()*1.5).toFixed(1)}" fill="#fff" opacity="${(.35+R()*.6).toFixed(2)}"/>`;
