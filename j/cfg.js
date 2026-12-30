@@ -1,0 +1,2 @@
+/* © 2026 Blue SkyLog. All Rights Reserved. */
+window.BSCFG={fb:{apiKey:'AIzaSyCA1rzO1Q0pzRPdzlqKrLvWIwKPPr6VCVI',authDomain:'blue-skylog-85203.firebaseapp.com',projectId:'blue-skylog-85203',messagingSenderId:'843808436292',appId:'1:843808436292:web:1e25c2cb7ec83ebdab0c11'},privacy:'https://blueskylog.github.io/privacy-android.html',app:'https://blueskylog.github.io/',site:'https://blueskylog.github.io/j/',push:'https://script.google.com/macros/s/AKfycbzC-WYBzTMfMIsptIPnBylWthuC9-n63S4QPVIPaXKBl-6fnWiDyjC8OTbZgSlPCok/exec'};
